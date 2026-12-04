@@ -60,6 +60,7 @@ accent = "#3661ac"              # default: derived from the package name (OKLCH,
 mode = "auto"                   # "auto" | "light" | "dark"  (where the theme supports forcing it)
 ignore = ["tests/", "scrap/", "examples/"]   # path substrings to skip; `--ignore` on the CLI overrides
 ignore_extra = []                           # skipped in addition to `ignore`, even when `--ignore` overrides it (e.g. ["ledger/"])
+site_extra = []                             # directories copied verbatim into the site: "docs/explainer" is served at <site>/explainer/, "src:dest" at <site>/dest/ (a hand-written HTML page next to the API docs)
 api_generator = "auto"          # "auto" (autosummary if the package imports, else autoapi) | "autosummary" | "autoapi"
 agent_outputs = true            # llms.txt, .md twins, <link rel="alternate"> relations
 aggregates = ["md"]             # flat single-document twins at the site root: "md", "pdf"

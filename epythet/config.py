@@ -34,6 +34,7 @@ The ``[tool.epythet]`` keys, all optional::
     provenance_template = ""      # project-relative file overriding the about-this-build page template
     package_dir = "src/dol"       # default: found by convention
     docs_dir = "docsrc"           # where the Sphinx sources live
+    site_extra = ["docs/explainer"]  # directories copied verbatim into the site: "docs/explainer" is served at <site>/explainer/, "src:dest" at <site>/dest/
 
     [tool.epythet.theme_options]  # verbatim passthrough into html_theme_options
     [tool.epythet.readme]         # project override of the user-level README policy (see epythet.userconfig)
@@ -132,6 +133,7 @@ class DocsConfig:
     provenance_template: str = ""
     package_dir: Path | None = None
     docs_dir: str = DEFAULT_DOCS_DIR
+    site_extra: tuple[str, ...] = ()
 
     def __post_init__(self):
         if not self.display_name:
@@ -158,6 +160,9 @@ class DocsConfig:
             self, "ignore", tuple(dict.fromkeys((*split_ignore(self.ignore), *extra)))
         )
         object.__setattr__(self, "aggregates", tuple(self.aggregates))
+        object.__setattr__(self, "site_extra", tuple(self.site_extra))
+        for entry in self.site_extra:
+            _split_site_extra(entry)  # fail at load time, not after a long build
         object.__setattr__(self, "project_dir", Path(self.project_dir).absolute())
         if self.package_dir is not None:
             object.__setattr__(
@@ -177,6 +182,17 @@ class DocsConfig:
         ('tests/', '__main__')
         """
         return tuple(dict.fromkeys((*self.ignore, *ALWAYS_IGNORE)))
+
+    @property
+    def site_extra_pairs(self) -> tuple[tuple[Path, str], ...]:
+        """``(absolute source dir, site-relative destination)`` for each ``site_extra`` entry.
+
+        >>> c = DocsConfig(project_dir="/tmp/x", name="x", site_extra=["docs/explainer", "a/b:guide"])
+        >>> [(s.relative_to(c.project_dir).as_posix(), d) for s, d in c.site_extra_pairs]
+        [('docs/explainer', 'explainer'), ('a/b', 'guide')]
+        """
+        pairs = (_split_site_extra(entry) for entry in self.site_extra)
+        return tuple((self.project_dir / src, dest) for src, dest in pairs)
 
     @property
     def docsrc_dir(self) -> Path:
@@ -381,7 +397,7 @@ def _fields_from_setup_cfg(setup_cfg: Path) -> dict[str, Any]:
     return fields
 
 
-_LIST_KEYS = ("ignore", "ignore_extra", "aggregates")
+_LIST_KEYS = ("ignore", "ignore_extra", "aggregates", "site_extra")
 _BOOL_KEYS = ("agent_outputs", "ai_artifacts")
 
 
@@ -409,6 +425,38 @@ def _coerce_tool_fields(tool: dict[str, Any]) -> dict[str, Any]:
     if unknown:
         raise ConfigError(f"Unknown [tool.epythet] keys: {sorted(unknown)}")
     return out
+
+
+def _split_site_extra(entry: str) -> tuple[str, str]:
+    """``(source, destination)`` of one ``site_extra`` entry.
+
+    ``"docs/explainer"`` is published at ``explainer/`` (the directory's own name);
+    ``"src:dest"`` names the destination. Both are relative to the project and site roots.
+
+    >>> _split_site_extra("docs/explainer/")
+    ('docs/explainer', 'explainer')
+    >>> _split_site_extra("docs/x:guide/x")
+    ('docs/x', 'guide/x')
+    >>> _split_site_extra("../x")
+    Traceback (most recent call last):
+    ...
+    epythet.config.ConfigError: site_extra entry '../x' must stay inside the project (source) and the site (destination)
+    """
+    src, _, dest = entry.partition(":")
+    src = src.strip().rstrip("/")
+    dest = (dest.strip() or Path(src).name).strip("/")
+    parts = [*Path(src).parts, *Path(dest).parts]
+    if (
+        not src
+        or not dest
+        or Path(src).is_absolute()
+        or ".." in parts
+        or Path(dest).is_absolute()
+    ):
+        raise ConfigError(
+            f"site_extra entry {entry!r} must stay inside the project (source) and the site (destination)"
+        )
+    return src, dest
 
 
 def _first_github_url(urls: Iterable[str]) -> str:

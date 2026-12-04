@@ -921,3 +921,27 @@ def test_clean_and_github_spare_a_file_differing_only_by_case(project, monkeypat
         build(load_config(project), "clean")
     assert (site / "Index.html").read_text() == "hand-written"
     shutil.rmtree(site)
+
+
+def test_site_extra_copies_directories_into_the_site(project):
+    """``site_extra`` publishes a hand-written directory beside the API docs, on every build."""
+    other = project.parent / "extra"
+    shutil.copytree(project, other, ignore=shutil.ignore_patterns("docsrc", ".git"))
+    (other / "docs" / "explainer").mkdir(parents=True)
+    (other / "docs" / "explainer" / "index.html").write_text("<title>Explainer</title>")
+    (other / "docs" / "adr").mkdir()
+    (other / "docs" / "adr" / "0001.md").write_text("# private notes\n")
+    (other / "pyproject.toml").write_text(
+        PYPROJECT
+        + '[tool.epythet]\nsite_extra = ["docs/explainer", "docs/adr:_static"]\n'
+    )
+    _git_init(other, remote="https://github.com/org/demo.git", tag="v0.1.0")
+    html = quickstart(other, ignore=["tests/"])
+    assert (html / "explainer" / "index.html").read_text() == "<title>Explainer</title>"
+    assert (html / "index.html").is_file()  # the API docs stay at the root
+    assert not (html / "adr").exists()  # only what is listed is published
+    # a destination the build already holds is never overwritten
+    assert not (html / "_static" / "0001.md").exists()
+    # a rebuild keeps it (the CI publishes on every run)
+    html = quickstart(other, ignore=["tests/"])
+    assert (html / "explainer" / "index.html").is_file()

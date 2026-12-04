@@ -237,3 +237,11 @@ def test_ignore_extra_is_additive_and_survives_cli_override(tmp_path):
     cfg = load_config(_project(tmp_path, pyproject=pyproject), ignore=["x/"])
     assert cfg.ignore == ("x/", "ledger/")
     assert cfg.with_overrides(ignore=("y/",)).ignore == ("y/", "ledger/")
+
+
+def test_site_extra_entries_are_validated_at_load(tmp_path):
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "x"\n[tool.epythet]\nsite_extra = ["../secrets"]\n'
+    )
+    with pytest.raises(ConfigError, match="site_extra"):
+        load_config(tmp_path)

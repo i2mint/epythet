@@ -124,6 +124,9 @@ def sphinx_settings(
         "epythet_repo_url": config.repo_url,
         "epythet_provenance": config.provenance,
         "epythet_build_info": build_info if config.provenance else None,
+        "epythet_site_extra": [
+            [str(src), dest] for src, dest in config.site_extra_pairs
+        ],
     }
     settings = merge_settings(settings, _api_generator_settings(config))
     if config.agent_outputs:
