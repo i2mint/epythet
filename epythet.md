@@ -1,4 +1,4 @@
-> built 2026-11-23 07:55 UTC from 94a6b7a (master) · epythet 0.2.24. Details: build_info.json
+> built 2026-12-04 11:40 UTC from 409c04c (master) · epythet 0.2.25. Details: build_info.json
 
 # index.html.md
 
@@ -95,6 +95,7 @@ accent = "#3661ac"              # default: derived from the package name (OKLCH,
 mode = "auto"                   # "auto" | "light" | "dark"  (where the theme supports forcing it)
 ignore = ["tests/", "scrap/", "examples/"]   # path substrings to skip; `--ignore` on the CLI overrides
 ignore_extra = []                           # skipped in addition to `ignore`, even when `--ignore` overrides it (e.g. ["ledger/"])
+site_extra = []                             # directories copied verbatim into the site: "docs/explainer" is served at <site>/explainer/, "src:dest" at <site>/dest/ (a hand-written HTML page next to the API docs)
 api_generator = "auto"          # "auto" (autosummary if the package imports, else autoapi) | "autosummary" | "autoapi"
 agent_outputs = true            # llms.txt, .md twins, <link rel="alternate"> relations
 aggregates = ["md"]             # flat single-document twins at the site root: "md", "pdf"
@@ -1425,6 +1426,7 @@ provenance = true             # build footer, about-this-build page, build_info.
 provenance_template = ""      # project-relative file overriding the about-this-build page template
 package_dir = "src/dol"       # default: found by convention
 docs_dir = "docsrc"           # where the Sphinx sources live
+site_extra = ["docs/explainer"]  # directories copied verbatim into the site: "docs/explainer" is served at <site>/explainer/, "src:dest" at <site>/dest/
 
 [tool.epythet.theme_options]  # verbatim passthrough into html_theme_options
 [tool.epythet.readme]         # project override of the user-level README policy (see epythet.userconfig)
@@ -1502,7 +1504,7 @@ Directory under the project root holding the Sphinx sources.
 
 Path substrings skipped by default when discovering modules to document.
 
-### *class* epythet.config.DocsConfig(project_dir, name, version='', author='', description='', display_name='', copyright='', repo_url='', theme='auto', accent='', mode='auto', theme_options=dict(), readme=dict(), ignore=('tests/', 'scrap/', 'examples/'), ignore_extra=(), api_generator='auto', agent_outputs=True, aggregates=('md',), ai_artifacts=True, ai_artifacts_template='', provenance=True, provenance_template='', package_dir=None, docs_dir='docsrc')
+### *class* epythet.config.DocsConfig(project_dir, name, version='', author='', description='', display_name='', copyright='', repo_url='', theme='auto', accent='', mode='auto', theme_options=dict(), readme=dict(), ignore=('tests/', 'scrap/', 'examples/'), ignore_extra=(), api_generator='auto', agent_outputs=True, aggregates=('md',), ai_artifacts=True, ai_artifacts_template='', provenance=True, provenance_template='', package_dir=None, docs_dir='docsrc', site_extra=())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1541,6 +1543,16 @@ see [`resolve_api_generator()`](_autosummary/epythet.config.html.md#epythet.conf
 
 * **Type:**
   `api_generator` with `"auto"` resolved
+
+#### *property* site_extra_pairs *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [str](https://docs.python.org/3/builtins/stdtypes.html#str)], ...]*
+
+`(absolute source dir, site-relative destination)` for each `site_extra` entry.
+
+```pycon
+>>> c = DocsConfig(project_dir="/tmp/x", name="x", site_extra=["docs/explainer", "a/b:guide"])
+>>> [(s.relative_to(c.project_dir).as_posix(), d) for s, d in c.site_extra_pairs]
+[('docs/explainer', 'explainer'), ('a/b', 'guide')]
+```
 
 #### with_overrides(\*\*changes)
 
@@ -3251,7 +3263,7 @@ Environment variable carrying JSON config overrides (set by `epythet make`).
 
 Environment variable naming the project root (set by `epythet make`).
 
-### epythet.sphinx_conf.epythet_config *= DocsConfig(project_dir=PosixPath('/home/runner/work/epythet/epythet'), name='epythet', version='0.2.24', author='', description='Beautiful, correct documentation from a Python package, with no boilerplate: Sphinx, README landing page, nested API tree, themes, docstring normalizer, agent-facing outputs, GitHub Pages', display_name='epythet', copyright='', repo_url='https://github.com/i2mint/epythet', theme='auto', accent='', mode='auto', theme_options={}, readme={'humor': True, 'agentic_first': True}, ignore=('tests/', 'scrap/', 'examples/', 'ledger/'), ignore_extra=('ledger/',), api_generator='autosummary', agent_outputs=True, aggregates=('md',), ai_artifacts=True, ai_artifacts_template='', provenance=True, provenance_template='', package_dir=PosixPath('/home/runner/work/epythet/epythet/epythet'), docs_dir='docsrc')*
+### epythet.sphinx_conf.epythet_config *= DocsConfig(project_dir=PosixPath('/home/runner/work/epythet/epythet'), name='epythet', version='0.2.25', author='', description='Beautiful, correct documentation from a Python package, with no boilerplate: Sphinx, README landing page, nested API tree, themes, docstring normalizer, agent-facing outputs, GitHub Pages', display_name='epythet', copyright='', repo_url='https://github.com/i2mint/epythet', theme='auto', accent='', mode='auto', theme_options={}, readme={'humor': True, 'agentic_first': True}, ignore=('tests/', 'scrap/', 'examples/', 'ledger/'), ignore_extra=('ledger/',), api_generator='autosummary', agent_outputs=True, aggregates=('md',), ai_artifacts=True, ai_artifacts_template='', provenance=True, provenance_template='', package_dir=PosixPath('/home/runner/work/epythet/epythet/epythet'), docs_dir='docsrc', site_extra=())*
 
 The [`DocsConfig`](_autosummary/epythet.config.html.md#epythet.config.DocsConfig) this configuration was generated from.
 
@@ -3277,7 +3289,9 @@ Listed automatically in the generated configuration
   repository (`epythet_repo_url`), see [`epythet.repo_links`](_autosummary/epythet.repo_links.html.md#module-epythet.repo_links);
 - the build provenance (`epythet_build_info`): the one-line footer appended
   to the landing page, the documented-module counts on the about page, and
-  `build_info.json` at the site root, see [`epythet.provenance`](_autosummary/epythet.provenance.html.md#module-epythet.provenance).
+  `build_info.json` at the site root, see [`epythet.provenance`](_autosummary/epythet.provenance.html.md#module-epythet.provenance);
+- the directories listed in `epythet_site_extra` (`[tool.epythet] site_extra`)
+  copied verbatim into the built HTML site, e.g. a hand-written page.
 
 ### Functions
 
@@ -6552,7 +6566,7 @@ Write a review packet and return where it is.
 
 # About this build
 
-This documentation was built on **2026-11-23 07:55 UTC** from commit <a href="https://github.com/i2mint/epythet/commit/94a6b7af1ca76edfe05b48e8c1bb46a8020b3b31"><code>94a6b7a</code></a> on branch <code>master</code>, for **epythet 0.2.24** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-04 11:40 UTC** from commit <a href="https://github.com/i2mint/epythet/commit/409c04c5f854dda06d6f3af0f983be4329391048"><code>409c04c</code></a> on branch <code>master</code>, for **epythet 0.2.25** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -6561,7 +6575,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/epythet/commit/94a6b7af1ca76edfe05b48e8c1bb46a8020b3b31"><code>94a6b7af1ca76edfe05b48e8c1bb46a8020b3b31</code></a> |
+| Commit              | <a href="https://github.com/i2mint/epythet/commit/409c04c5f854dda06d6f3af0f983be4329391048"><code>409c04c5f854dda06d6f3af0f983be4329391048</code></a> |
 | Branch              | <code>master</code>                                                                                                                                   |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -6572,15 +6586,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/epythet</code>                                                                |
-| Run          | <a href="https://github.com/i2mint/epythet/actions/runs/45134252181">45134252181</a>       |
+| Run          | <a href="https://github.com/i2mint/epythet/actions/runs/47326909364">47326909364</a>       |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>94a6b7af1ca76edfe05b48e8c1bb46a8020b3b31</code> (in the history of the built commit) |
+| Event commit | <code>409c04c5f854dda06d6f3af0f983be4329391048</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.24  |
+| epythet  | 0.2.25  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -6599,14 +6613,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/epythet/0.2.24/">0.2.24</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/epythet/0.2.25/">0.2.25</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/epythet && cd epythet
-git checkout 94a6b7af1ca76edfe05b48e8c1bb46a8020b3b31
-pip install "epythet==0.2.24"
+git checkout 409c04c5f854dda06d6f3af0f983be4329391048
+pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/ ledger/
 ```
 

@@ -424,6 +424,7 @@ epythet<span class="w"> </span>quickstart<span class="w"> </span>/path/to/projec
 <span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"auto"</span><span class="w">                   </span><span class="c1"># "auto" | "light" | "dark"  (where the theme supports forcing it)</span>
 <span class="n">ignore</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"tests/"</span><span class="p">,</span><span class="w"> </span><span class="s2">"scrap/"</span><span class="p">,</span><span class="w"> </span><span class="s2">"examples/"</span><span class="p">]</span><span class="w">   </span><span class="c1"># path substrings to skip; `--ignore` on the CLI overrides</span>
 <span class="n">ignore_extra</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span><span class="w">                           </span><span class="c1"># skipped in addition to `ignore`, even when `--ignore` overrides it (e.g. ["ledger/"])</span>
+<span class="n">site_extra</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span><span class="w">                             </span><span class="c1"># directories copied verbatim into the site: "docs/explainer" is served at &lt;site&gt;/explainer/, "src:dest" at &lt;site&gt;/dest/ (a hand-written HTML page next to the API docs)</span>
 <span class="n">api_generator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"auto"</span><span class="w">          </span><span class="c1"># "auto" (autosummary if the package imports, else autoapi) | "autosummary" | "autoapi"</span>
 <span class="n">agent_outputs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="w">            </span><span class="c1"># llms.txt, .md twins, &lt;link rel="alternate"&gt; relations</span>
 <span class="n">aggregates</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"md"</span><span class="p">]</span><span class="w">             </span><span class="c1"># flat single-document twins at the site root: "md", "pdf"</span>
@@ -645,7 +646,7 @@ epythet<span class="w"> </span>repair<span class="w"> </span>path/to/pkg<span cl
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-11-23 07:55 UTC from <a href="https://github.com/i2mint/epythet/commit/94a6b7af1ca76edfe05b48e8c1bb46a8020b3b31">94a6b7a</a> (master) · epythet 0.2.24 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-04 11:40 UTC from <a href="https://github.com/i2mint/epythet/commit/409c04c5f854dda06d6f3af0f983be4329391048">409c04c</a> (master) · epythet 0.2.25 · <a href="about-this-build.html">about this build</a></p>
         </article>
       </div>
       <footer>
@@ -681,7 +682,7 @@ epythet<span class="w"> </span>repair<span class="w"> </span>path/to/pkg<span cl
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=5778f617"></script>
+</div><script src="_static/documentation_options.js?v=fe388271"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

@@ -2,7 +2,7 @@
 
 # About this build
 
-This documentation was built on **2026-11-23 07:55 UTC** from commit <a href="https://github.com/i2mint/epythet/commit/94a6b7af1ca76edfe05b48e8c1bb46a8020b3b31"><code>94a6b7a</code></a> on branch <code>master</code>, for **epythet 0.2.24** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-04 11:40 UTC** from commit <a href="https://github.com/i2mint/epythet/commit/409c04c5f854dda06d6f3af0f983be4329391048"><code>409c04c</code></a> on branch <code>master</code>, for **epythet 0.2.25** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -11,7 +11,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/epythet/commit/94a6b7af1ca76edfe05b48e8c1bb46a8020b3b31"><code>94a6b7af1ca76edfe05b48e8c1bb46a8020b3b31</code></a> |
+| Commit              | <a href="https://github.com/i2mint/epythet/commit/409c04c5f854dda06d6f3af0f983be4329391048"><code>409c04c5f854dda06d6f3af0f983be4329391048</code></a> |
 | Branch              | <code>master</code>                                                                                                                                   |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -22,15 +22,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/epythet</code>                                                                |
-| Run          | <a href="https://github.com/i2mint/epythet/actions/runs/45134252181">45134252181</a>       |
+| Run          | <a href="https://github.com/i2mint/epythet/actions/runs/47326909364">47326909364</a>       |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>94a6b7af1ca76edfe05b48e8c1bb46a8020b3b31</code> (in the history of the built commit) |
+| Event commit | <code>409c04c5f854dda06d6f3af0f983be4329391048</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.24  |
+| epythet  | 0.2.25  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -49,14 +49,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/epythet/0.2.24/">0.2.24</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/epythet/0.2.25/">0.2.25</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/epythet && cd epythet
-git checkout 94a6b7af1ca76edfe05b48e8c1bb46a8020b3b31
-pip install "epythet==0.2.24"
+git checkout 409c04c5f854dda06d6f3af0f983be4329391048
+pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/ ledger/
 ```
 

@@ -37,6 +37,7 @@ provenance = true             # build footer, about-this-build page, build_info.
 provenance_template = ""      # project-relative file overriding the about-this-build page template
 package_dir = "src/dol"       # default: found by convention
 docs_dir = "docsrc"           # where the Sphinx sources live
+site_extra = ["docs/explainer"]  # directories copied verbatim into the site: "docs/explainer" is served at <site>/explainer/, "src:dest" at <site>/dest/
 
 [tool.epythet.theme_options]  # verbatim passthrough into html_theme_options
 [tool.epythet.readme]         # project override of the user-level README policy (see epythet.userconfig)
@@ -114,7 +115,7 @@ Directory under the project root holding the Sphinx sources.
 
 Path substrings skipped by default when discovering modules to document.
 
-### *class* epythet.config.DocsConfig(project_dir, name, version='', author='', description='', display_name='', copyright='', repo_url='', theme='auto', accent='', mode='auto', theme_options=dict(), readme=dict(), ignore=('tests/', 'scrap/', 'examples/'), ignore_extra=(), api_generator='auto', agent_outputs=True, aggregates=('md',), ai_artifacts=True, ai_artifacts_template='', provenance=True, provenance_template='', package_dir=None, docs_dir='docsrc')
+### *class* epythet.config.DocsConfig(project_dir, name, version='', author='', description='', display_name='', copyright='', repo_url='', theme='auto', accent='', mode='auto', theme_options=dict(), readme=dict(), ignore=('tests/', 'scrap/', 'examples/'), ignore_extra=(), api_generator='auto', agent_outputs=True, aggregates=('md',), ai_artifacts=True, ai_artifacts_template='', provenance=True, provenance_template='', package_dir=None, docs_dir='docsrc', site_extra=())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -153,6 +154,16 @@ see [`resolve_api_generator()`](#epythet.config.resolve_api_generator).
 
 * **Type:**
   `api_generator` with `"auto"` resolved
+
+#### *property* site_extra_pairs *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [str](https://docs.python.org/3/builtins/stdtypes.html#str)], ...]*
+
+`(absolute source dir, site-relative destination)` for each `site_extra` entry.
+
+```pycon
+>>> c = DocsConfig(project_dir="/tmp/x", name="x", site_extra=["docs/explainer", "a/b:guide"])
+>>> [(s.relative_to(c.project_dir).as_posix(), d) for s, d in c.site_extra_pairs]
+[('docs/explainer', 'explainer'), ('a/b', 'guide')]
+```
 
 #### with_overrides(\*\*changes)
 

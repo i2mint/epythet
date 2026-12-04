@@ -17,7 +17,9 @@ Listed automatically in the generated configuration
   repository (`epythet_repo_url`), see [`epythet.repo_links`](epythet.repo_links.html.md#module-epythet.repo_links);
 - the build provenance (`epythet_build_info`): the one-line footer appended
   to the landing page, the documented-module counts on the about page, and
-  `build_info.json` at the site root, see [`epythet.provenance`](epythet.provenance.html.md#module-epythet.provenance).
+  `build_info.json` at the site root, see [`epythet.provenance`](epythet.provenance.html.md#module-epythet.provenance);
+- the directories listed in `epythet_site_extra` (`[tool.epythet] site_extra`)
+  copied verbatim into the built HTML site, e.g. a hand-written page.
 
 ### Functions
 

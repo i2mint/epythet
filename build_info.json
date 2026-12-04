@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-23T07:55:41Z",
+  "built_at": "2026-12-04T11:40:19Z",
   "package": {
     "name": "epythet",
-    "version": "0.2.24",
+    "version": "0.2.25",
     "display_name": "epythet",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "94a6b7af1ca76edfe05b48e8c1bb46a8020b3b31",
-    "short_commit": "94a6b7a",
+    "commit": "409c04c5f854dda06d6f3af0f983be4329391048",
+    "short_commit": "409c04c",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/epythet",
-    "commit_url": "https://github.com/i2mint/epythet/commit/94a6b7af1ca76edfe05b48e8c1bb46a8020b3b31",
+    "commit_url": "https://github.com/i2mint/epythet/commit/409c04c5f854dda06d6f3af0f983be4329391048",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/epythet",
-    "sha": "94a6b7af1ca76edfe05b48e8c1bb46a8020b3b31",
+    "sha": "409c04c5f854dda06d6f3af0f983be4329391048",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "45134252181",
-    "run_url": "https://github.com/i2mint/epythet/actions/runs/45134252181",
+    "run_id": "47326909364",
+    "run_url": "https://github.com/i2mint/epythet/actions/runs/47326909364",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.24",
+    "epythet": "0.2.25",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -57,15 +57,15 @@
   },
   "site": {
     "modules_documented": 41,
-    "objects_documented": 464
+    "objects_documented": 465
   },
   "pypi": {
     "checked": true,
-    "latest": "0.2.24",
+    "latest": "0.2.25",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/epythet && cd epythet\ngit checkout 94a6b7af1ca76edfe05b48e8c1bb46a8020b3b31\npip install \"epythet==0.2.24\"\nepythet quickstart . --ignore tests/ scrap/ examples/ ledger/",
+  "reproduce": "git clone https://github.com/i2mint/epythet && cd epythet\ngit checkout 409c04c5f854dda06d6f3af0f983be4329391048\npip install \"epythet==0.2.25\"\nepythet quickstart . --ignore tests/ scrap/ examples/ ledger/",
   "warnings": [],
   "alignment": {
     "aligned": true,
