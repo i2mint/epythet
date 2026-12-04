@@ -188,8 +188,8 @@ class DocsConfig:
         """``(absolute source dir, site-relative destination)`` for each ``site_extra`` entry.
 
         >>> c = DocsConfig(project_dir="/tmp/x", name="x", site_extra=["docs/explainer", "a/b:guide"])
-        >>> [(s.as_posix(), d) for s, d in c.site_extra_pairs]
-        [('/tmp/x/docs/explainer', 'explainer'), ('/tmp/x/a/b', 'guide')]
+        >>> [(s.relative_to(c.project_dir).as_posix(), d) for s, d in c.site_extra_pairs]
+        [('docs/explainer', 'explainer'), ('a/b', 'guide')]
         """
         pairs = (_split_site_extra(entry) for entry in self.site_extra)
         return tuple((self.project_dir / src, dest) for src, dest in pairs)
