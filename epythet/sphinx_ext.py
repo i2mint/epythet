@@ -15,12 +15,15 @@ Listed automatically in the generated configuration
   repository (``epythet_repo_url``), see :mod:`epythet.repo_links`;
 - the build provenance (``epythet_build_info``): the one-line footer appended
   to the landing page, the documented-module counts on the about page, and
-  ``build_info.json`` at the site root, see :mod:`epythet.provenance`.
+  ``build_info.json`` at the site root, see :mod:`epythet.provenance`;
+- the directories listed in ``epythet_site_extra`` (``[tool.epythet] site_extra``)
+  copied verbatim into the built HTML site, e.g. a hand-written page.
 """
 
 from __future__ import annotations
 
 import logging
+import shutil
 from pathlib import Path
 
 from epythet.agent_outputs import inject_link_relations
@@ -145,6 +148,29 @@ def _write_build_info(app, exception) -> None:
         )
 
 
+def _copy_site_extra(app, exception) -> None:
+    """``build-finished`` hook: copy each ``epythet_site_extra`` directory into the HTML site.
+
+    A destination that already exists in the build (a generated page or folder) is
+    never overwritten: the entry is skipped with a warning.
+    """
+    entries = getattr(app.config, "epythet_site_extra", None)
+    if exception is not None or not entries or not _is_html_build(app):
+        return
+    log = logging.getLogger(__name__)
+    for src, dest in entries:
+        src, target = Path(src), Path(app.outdir) / dest
+        if not src.is_dir():
+            log.warning("epythet: site_extra %s is not a directory; skipped", src)
+        elif target.exists():
+            log.warning(
+                "epythet: site_extra destination %s already exists in the site; skipped",
+                dest,
+            )
+        else:
+            shutil.copytree(src, target)
+
+
 def _version() -> str:
     from importlib.metadata import PackageNotFoundError, version
 
@@ -170,12 +196,14 @@ def setup(app):
     app.add_config_value("epythet_provenance", True, "html", types=(bool, str))
     app.add_config_value("epythet_build_info", None, "html", types=(dict,))
     app.add_config_value("epythet_repo_url", "", "html")
+    app.add_config_value("epythet_site_extra", [], "html", types=(list,))
     app.connect("autodoc-process-docstring", sphinx_process_docstring, priority=400)
     app.connect("builder-inited", write_theme_css)
     app.connect("doctree-resolved", _rewrite_repo_links)
     app.connect("html-page-context", _link_relations_if_enabled)
     app.connect("html-page-context", _provenance_page_context)
     app.connect("build-finished", _write_build_info)
+    app.connect("build-finished", _copy_site_extra)
     logging.getLogger("sphinx.sphinx.ext.autosummary").addFilter(
         _DropIgnoredModuleWarnings()
     )
