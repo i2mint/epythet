@@ -945,3 +945,22 @@ def test_site_extra_copies_directories_into_the_site(project):
     # a rebuild keeps it (the CI publishes on every run)
     html = quickstart(other, ignore=["tests/"])
     assert (html / "explainer" / "index.html").is_file()
+
+
+def test_ignored_names_match_whole_module_parts(tmp_path):
+    """``scrap/`` and ``tests/`` leave out those modules only, not ``scraped`` or ``contests``."""
+    root = tmp_path / "scraped"
+    root.mkdir()
+    (root / "pyproject.toml").write_text(PYPROJECT.replace("demo", "scraped"))
+    (root / "README.md").write_text("# scraped\n")
+    pkg = root / "scraped"
+    pkg.mkdir()
+    (pkg / "__init__.py").write_text('"""Scraped: its name starts with scrap."""\n')
+    (pkg / "contests.py").write_text('"""Contests: its name ends with tests."""\n')
+    (pkg / "tests").mkdir()
+    (pkg / "tests" / "__init__.py").write_text("")
+    (pkg / "tests" / "test_x.py").write_text(TEST_MODULE)
+    site = quickstart(root, ignore=["tests/", "scrap/"])
+    pages = {p.name for p in (site / "_autosummary").glob("*.html")}
+    assert {"scraped.html", "scraped.contests.html"} <= pages
+    assert not any(".tests" in p for p in pages)
