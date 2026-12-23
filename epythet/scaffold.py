@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
 
-from epythet import templates
+from epythet import agent_outputs, templates
 from epythet.confgen import api_toctree_entry
 from epythet.config import ConfigError, DocsConfig, load_config
 
@@ -210,15 +210,24 @@ def render_index_md(config: DocsConfig, *, pages: Sequence[PageSpec] = ()) -> st
 
 
 def render_aggregates_block(config: DocsConfig) -> str:
-    """The landing-page line linking the ``<package>.md`` / ``.pdf`` twins ('' when off)."""
-    if not (config.agent_outputs and config.aggregates):
+    """The landing-page line linking the ``<package>.md`` / ``.pdf`` twins ('' when off).
+
+    The PDF is linked only when a renderer is installed, since without one the
+    build skips it.
+    """
+    kinds = [
+        kind
+        for kind in config.aggregates
+        if kind != "pdf" or agent_outputs._has_pdf_renderer()
+    ]
+    if not (config.agent_outputs and kinds):
         return ""
     links = ", ".join(
         templates.aggregate_link.format(
             filename=f"{config.name}.{kind}",
             description=templates.AGGREGATE_DESCRIPTIONS[kind],
         )
-        for kind in config.aggregates
+        for kind in kinds
     )
     return templates.aggregates_block.format(links=links)
 
