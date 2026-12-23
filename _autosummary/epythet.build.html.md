@@ -1,6 +1,6 @@
 # epythet.build
 
-### epythet.build(config, target='html', , overrides=None)
+### epythet.build(config, target='html', `*`, overrides=None)
 
 Run one build target for a loaded configuration; returns the output directory.
 

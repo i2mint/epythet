@@ -77,7 +77,7 @@ Run one parse-level rule over one parsed docstring; returns the evidence list.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### epythet.validation.parse.findings_for(parsed, rules, , level=0.5)
+### epythet.validation.parse.findings_for(parsed, rules, `*`, level=0.5)
 
 One finding per (docstring, rule) that fired, carrying the first hit and the count.
 
@@ -106,7 +106,7 @@ a note in that case.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### epythet.validation.parse.parse_docstring(docstring, , napoleon=True)
+### epythet.validation.parse.parse_docstring(docstring, `*`, napoleon=True)
 
 Parse one docstring (after the optional napoleon transform).
 
@@ -120,7 +120,7 @@ Parse RST text into a doctree, returning it with the docutils messages.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[`document`, [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-### epythet.validation.parse.run_parse_level(docstrings, ledger, , napoleon=True)
+### epythet.validation.parse.run_parse_level(docstrings, ledger, `*`, napoleon=True)
 
 Level 0.5 over a stream of docstrings.
 

@@ -156,7 +156,7 @@ files (a symlink in `.claude/skills/` is attributed to its target).
 skill is inside the wheel; `installable` when `gh skill` can see it (a
 non-hidden path).
 
-#### install_command(repo_stub, , agent='claude-code')
+#### install_command(repo_stub, `*`, agent='claude-code')
 
 The `gh skill install` line, or `None` when `gh skill` cannot see it.
 
@@ -192,7 +192,7 @@ The machine-readable outputs a configuration produces, with URLs when known.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`AgentOutput`](#epythet.ai_artifacts.AgentOutput)]
 
-### epythet.ai_artifacts.ai_artifacts_page(config, , artifacts=None)
+### epythet.ai_artifacts.ai_artifacts_page(config, `*`, artifacts=None)
 
 The “For AI agents” `PageSpec` for a project, or `None`.
 
@@ -212,7 +212,7 @@ file, relative to the project root) when set, else [`DEFAULT_TEMPLATE`](#epythet
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### epythet.ai_artifacts.artifacts_table(artifacts, , repo_stub='')
+### epythet.ai_artifacts.artifacts_table(artifacts, `*`, repo_stub='')
 
 A plain-text listing of `artifacts` (the default CLI output).
 
@@ -226,7 +226,7 @@ The generated pages a scaffold gets when the caller passes none.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
-### epythet.ai_artifacts.discover_artifacts(project_dir, , package_dir=None)
+### epythet.ai_artifacts.discover_artifacts(project_dir, `*`, package_dir=None)
 
 Find the skills, subagents and instruction files of a project by convention.
 
@@ -276,7 +276,7 @@ lists and trailing comments. A malformed frontmatter never raises.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### epythet.ai_artifacts.render_ai_artifacts_page(artifacts, config, , template='{marker}\\n\\n# For AI agents\\n\\n\`{name}\` ships artifacts for coding agents alongside its code. This page lists\\nthem, says where each lives in the repository, and points at the\\nmachine-readable copies of this documentation.\\n{skills_section}{subagents_section}{instructions_section}{outputs_section}', agent='claude-code')
+### epythet.ai_artifacts.render_ai_artifacts_page(artifacts, config, `*`, template='{marker}\\n\\n# For AI agents\\n\\n\`{name}\` ships artifacts for coding agents alongside its code. This page lists\\nthem, says where each lives in the repository, and points at the\\nmachine-readable copies of this documentation.\\n{skills_section}{subagents_section}{instructions_section}{outputs_section}', agent='claude-code')
 
 Render the “For AI agents” page for `artifacts` and a `DocsConfig`.
 

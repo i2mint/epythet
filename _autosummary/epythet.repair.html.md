@@ -162,7 +162,7 @@ inside it is still literal, but is never mistaken for a directive body).
 
 `(qualname, node, constant)` for every docstring in a parsed module.
 
-### epythet.repair.render_repair(report, , diff=True)
+### epythet.repair.render_repair(report, `*`, diff=True)
 
 The human report: the diff (dry run) or what was written, then the refusals.
 
@@ -189,7 +189,7 @@ Repair the docstrings under `path` (a file, package directory or project root).
 * **Return type:**
   [`RepairReport`](#epythet.repair.RepairReport)
 
-### epythet.repair.repair_command(path, , write=False, fence_style='code-block', ignore=None, ledger=None, no_napoleon=False, no_doctests=False, applier='span', quiet=False)
+### epythet.repair.repair_command(path, `*`, write=False, fence_style='code-block', ignore=None, ledger=None, no_napoleon=False, no_doctests=False, applier='span', quiet=False)
 
 Rewrite docstrings so they render right: blank lines, fences, one-liner sections, links.
 

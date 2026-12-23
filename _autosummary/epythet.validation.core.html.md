@@ -46,7 +46,7 @@ package directory (contains `__init__.py`) or an importable name.
 * **Return type:**
   [`ResolvedPackage`](#epythet.validation.core.ResolvedPackage)
 
-### epythet.validation.core.validate(package, , level=1, levels=None, ledger=None, backend=None, fail_on='error', napoleon=True, style='google', ignore=(), observe=True, observations_path=None, linters=True, snapshot=False, update_snapshots=False, snapshot_dir=None, render_dir=None, review_pages='changed', review_sample=8, screenshots=False, packet_dir=None, review_reply=None)
+### epythet.validation.core.validate(package, `*`, level=1, levels=None, ledger=None, backend=None, fail_on='error', napoleon=True, style='google', ignore=(), observe=True, observations_path=None, linters=True, snapshot=False, update_snapshots=False, snapshot_dir=None, render_dir=None, review_pages='changed', review_sample=8, screenshots=False, packet_dir=None, review_reply=None)
 
 Validate a package’s documentation and return a `Report`.
 

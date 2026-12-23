@@ -43,7 +43,7 @@ One docstring and where it came from.
 
 The processed text, split into lines.
 
-### epythet.validation.docstrings.count_public_objects(package_dir, , ignore=())
+### epythet.validation.docstrings.count_public_objects(package_dir, `*`, ignore=())
 
 Count public modules, classes and functions, and those without a docstring.
 
@@ -68,14 +68,14 @@ also absent from the lint, coverage and repair results.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### epythet.validation.docstrings.iter_docstrings(package_dir, , ignore=(), on_skip=None)
+### epythet.validation.docstrings.iter_docstrings(package_dir, `*`, ignore=(), on_skip=None)
 
 Yield every docstring in a package directory tree.
 
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`Docstring`](#epythet.validation.docstrings.Docstring)]
 
-### epythet.validation.docstrings.iter_file_docstrings(path, , root=None, on_skip=None)
+### epythet.validation.docstrings.iter_file_docstrings(path, `*`, root=None, on_skip=None)
 
 Yield the module, class and function docstrings of one file, in source order.
 
@@ -86,7 +86,7 @@ business, but silence would hide a docstring from the ledger).
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`Docstring`](#epythet.validation.docstrings.Docstring)]
 
-### epythet.validation.docstrings.iter_python_files(package_dir, , ignore=())
+### epythet.validation.docstrings.iter_python_files(package_dir, `*`, ignore=())
 
 Every `.py` in the package tree, skipping caches, non-package dirs and `ignore` substrings.
 

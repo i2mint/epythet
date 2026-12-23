@@ -65,7 +65,7 @@ Merge two settings dicts, concatenating list values instead of replacing them.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### epythet.confgen.sphinx_settings(config, , build_info=None)
+### epythet.confgen.sphinx_settings(config, `*`, build_info=None)
 
 The complete Sphinx `conf.py` namespace for `config`.
 

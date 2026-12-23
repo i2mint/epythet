@@ -119,7 +119,7 @@ removed before returning; only the parsed warnings and the log survive.
 * **Return type:**
   [`BuildResult`](#epythet.validation.build.BuildResult)
 
-#### render(project_dir, , builders=('html', 'text', 'xml'), outdir)
+#### render(project_dir, `*`, builders=('html', 'text', 'xml'), outdir)
 
 Build every builder in `builders` into `outdir/<builder>` (level 2).
 
@@ -166,7 +166,7 @@ The first build-warning rule that matches, most specific first.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### epythet.validation.build.parse_warning_line(line, , project_dir=None)
+### epythet.validation.build.parse_warning_line(line, `*`, project_dir=None)
 
 Parse one warning line; `None` when the line is not a warning.
 
@@ -181,14 +181,14 @@ True
 * **Return type:**
   [`BuildWarning`](#epythet.validation.build.BuildWarning) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### epythet.validation.build.parse_warning_stream(text, , project_dir=None)
+### epythet.validation.build.parse_warning_stream(text, `*`, project_dir=None)
 
 Every warning in a `-w` warnings file or a build log.
 
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`BuildWarning`](#epythet.validation.build.BuildWarning)]
 
-### epythet.validation.build.run_build_level(project_dir, ledger, , backend)
+### epythet.validation.build.run_build_level(project_dir, ledger, `*`, backend)
 
 Level 1: build, classify warnings, and report a crashed build as a finding.
 

@@ -177,7 +177,7 @@ The README or a snippet is in a state the tool will not write over.
 Raised for unpaired or repeated markers, a README that is not UTF-8 or not
 Markdown, and a section snippet that fails to format or drops the markers.
 
-### epythet.agentic_readme.ai_readme_check(project_dir, , format='table', fail_on='', draft=False, write=False)
+### epythet.agentic_readme.ai_readme_check(project_dir, `*`, format='table', fail_on='', draft=False, write=False)
 
 Report whether the README documents the project’s agentic aspects; draft or write the section.
 
@@ -197,7 +197,7 @@ read it. `--write` is explicit: it writes whatever the policy says.
   * **draft** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – print the README section rendered from the effective snippets and policy, without writing
   * **write** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – add or update the section in `README.md` between epythet’s markers
 
-### epythet.agentic_readme.blurb(description, , max_length=140)
+### epythet.agentic_readme.blurb(description, `*`, max_length=140)
 
 The first sentence of a skill or agent description, short enough for a table cell.
 
@@ -211,7 +211,7 @@ The first sentence of a skill or agent description, short enough for a table cel
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### epythet.agentic_readme.check_readme(project_dir, , config=None, artifacts=None, user_config=None)
+### epythet.agentic_readme.check_readme(project_dir, `*`, config=None, artifacts=None, user_config=None)
 
 Which agentic aspects the project has, and whether its README mentions each.
 
@@ -222,7 +222,7 @@ Which agentic aspects the project has, and whether its README mentions each.
 * **Return type:**
   [`ReadmeReport`](#epythet.agentic_readme.ReadmeReport)
 
-### epythet.agentic_readme.draft_section(project_dir, , user_config=None, config=None, artifacts=None)
+### epythet.agentic_readme.draft_section(project_dir, `*`, user_config=None, config=None, artifacts=None)
 
 Render the section for a project as it would be placed: `(section, readme_text, start, end)`.
 
@@ -288,7 +288,7 @@ The instruction the skill hands an agent when the policy is `add`.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### epythet.agentic_readme.load(project_dir, , config=None, artifacts=None, user_config=None)
+### epythet.agentic_readme.load(project_dir, `*`, config=None, artifacts=None, user_config=None)
 
 Resolve a project once; each argument given is used instead of being loaded.
 
@@ -304,7 +304,7 @@ config. A tree that has one but cannot be loaded raises
 [`ConfigError`](epythet.config.html.md#epythet.config.ConfigError): a broken `[tool.epythet]` must not
 silently change what gets written.
 
-### epythet.agentic_readme.marker_span(text, , strict=True)
+### epythet.agentic_readme.marker_span(text, `*`, strict=True)
 
 The character span of the marked section (`None` when there is none).
 
@@ -317,7 +317,7 @@ shows them in an example is not mistaken for one that has the section.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### epythet.agentic_readme.place_section(text, , agentic_first)
+### epythet.agentic_readme.place_section(text, `*`, agentic_first)
 
 Where the section goes in `text`: `(start, end, next_heading, level)`.
 
@@ -378,14 +378,14 @@ view of the docs rather than tooling.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### epythet.agentic_readme.splice_section(text, section, , start, end)
+### epythet.agentic_readme.splice_section(text, section, `*`, start, end)
 
 `text` with `section` in place of `text[start:end]`, blank lines kept sane.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### epythet.agentic_readme.write_section(project_dir, , user_config=None)
+### epythet.agentic_readme.write_section(project_dir, `*`, user_config=None)
 
 Add or update the marked section in the project’s README; returns `(path, outcome)`.
 

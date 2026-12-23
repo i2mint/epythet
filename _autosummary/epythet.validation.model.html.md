@@ -109,7 +109,7 @@ Everything one `validate` run produced, plus enough context to reproduce it.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`int`](https://docs.python.org/3/builtins/functions.html#int)]
 
-#### exit_code(fail_on='error', , fail_on_review=False)
+#### exit_code(fail_on='error', `*`, fail_on_review=False)
 
 The process exit code: `0` when clean, else the code of the first failing level.
 
@@ -137,7 +137,7 @@ gate a CI pipeline would have stopped at.
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-#### failing_levels(fail_on='error', , fail_on_review=False)
+#### failing_levels(fail_on='error', `*`, fail_on_review=False)
 
 Levels with at least one finding at or above `fail_on`, in run order.
 

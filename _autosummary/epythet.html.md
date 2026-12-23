@@ -52,7 +52,7 @@ docstring diagnosis tools (`diagnose_doctest_code_blocks()`,
 | [`quickstart`](#epythet.quickstart)(project_dir, \*[, ignore])   | Scaffold `docsrc` and build the HTML site; returns the output directory.   |
 |------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|
 
-### epythet.quickstart(project_dir, , ignore=None)
+### epythet.quickstart(project_dir, `*`, ignore=None)
 
 Scaffold `docsrc` and build the HTML site; returns the output directory.
 

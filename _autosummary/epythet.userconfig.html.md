@@ -214,7 +214,7 @@ The policy file: `<config dir>/config.toml`.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### epythet.userconfig.diff_snippet(name, , user_dir=None)
+### epythet.userconfig.diff_snippet(name, `*`, user_dir=None)
 
 A unified diff from the current packaged default to the user’s copy (`""` when equal).
 
@@ -246,7 +246,7 @@ The epythet version recorded in a user copy’s header (`""` when absent).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### epythet.userconfig.init_snippets(, user_dir=None, force=False, names=None)
+### epythet.userconfig.init_snippets(`*`, user_dir=None, force=False, names=None)
 
 Copy the packaged defaults into the user snippet folder; returns the paths written.
 
@@ -258,7 +258,7 @@ is replaced; `epythet snippets diff` first is the way to see what you lose).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
 
-### epythet.userconfig.iter_snippets(, user_dir=None)
+### epythet.userconfig.iter_snippets(`*`, user_dir=None)
 
 Every available snippet, resolved, in name order.
 
@@ -293,7 +293,7 @@ The non-empty, non-comment lines of a pool snippet (one candidate per line).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### epythet.userconfig.snippet(name, , user_dir=None)
+### epythet.userconfig.snippet(name, `*`, user_dir=None)
 
 Resolve `name`: the user’s `<name>.md` wins over the packaged default.
 
@@ -309,14 +309,14 @@ The provenance line `init` writes at the top of a user copy.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### epythet.userconfig.snippet_names(, user_dir=None)
+### epythet.userconfig.snippet_names(`*`, user_dir=None)
 
 Every snippet name available: packaged plus user-only files, sorted.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### epythet.userconfig.snippet_text(name, , user_dir=None)
+### epythet.userconfig.snippet_text(name, `*`, user_dir=None)
 
 The effective body of `name` (header stripped).
 
@@ -340,7 +340,7 @@ Where user snippets are read: `[snippets] dir` if set, else `<config dir>/snippe
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### epythet.userconfig.snippets_init(, force=False)
+### epythet.userconfig.snippets_init(`*`, force=False)
 
 Copy the packaged default snippets into the user snippet folder, once.
 
@@ -361,7 +361,7 @@ Print the effective text of a snippet: the user’s copy if it exists, else the 
 * **Parameters:**
   **name** – the snippet name (`epythet snippets list` shows them)
 
-### epythet.userconfig.snippets_table(, user_dir=None)
+### epythet.userconfig.snippets_table(`*`, user_dir=None)
 
 The `epythet snippets list` output: name, source, provenance, whether modified.
 

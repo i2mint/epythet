@@ -192,7 +192,7 @@ clipped there, so they come back changed).
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)]
 
-### epythet.themes.hue_for(name, , salt='epythet-accent-v1')
+### epythet.themes.hue_for(name, `*`, salt='epythet-accent-v1')
 
 A stable hue in `[0, 360)` for a package name.
 
@@ -234,7 +234,7 @@ Convert an OKLCH colour to an sRGB hex string (gamut-clipped).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### epythet.themes.resolve_theme(package_name, , theme='auto', accent='', mode='auto', theme_options=None, repo_url='', description='', docs_dir='docsrc')
+### epythet.themes.resolve_theme(package_name, `*`, theme='auto', accent='', mode='auto', theme_options=None, repo_url='', description='', docs_dir='docsrc')
 
 Translate the semantic knobs into a concrete Sphinx theme configuration.
 

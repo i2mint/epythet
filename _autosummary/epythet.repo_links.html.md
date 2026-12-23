@@ -33,7 +33,7 @@ GitHub resolves `HEAD` to the default branch.
 * **Type:**
   The ref used in generated URLs
 
-### epythet.repo_links.resolve_repo_link(refuri, repo_paths, repo_url, , ref='HEAD')
+### epythet.repo_links.resolve_repo_link(refuri, repo_paths, repo_url, `*`, ref='HEAD')
 
 The repository URL for a repo-relative `refuri`, or `None` to leave it alone.
 

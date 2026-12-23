@@ -88,7 +88,7 @@ Read and validate a `review.json`.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### epythet.validation.review.reply_findings(reply, ledger, , source='')
+### epythet.validation.review.reply_findings(reply, ledger, `*`, source='')
 
 Turn a reply’s `findings` into level-3 findings (informational by construction).
 
@@ -109,14 +109,14 @@ The rubric with the ledger’s rule ids appended, so replies can name them.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### epythet.validation.review.run_review_level(, package, package_version, outdirs, ledger, changed=None, mode='changed', sample=8, screenshots=False, packet_dir=None, reply=None)
+### epythet.validation.review.run_review_level(`*`, package, package_version, outdirs, ledger, changed=None, mode='changed', sample=8, screenshots=False, packet_dir=None, reply=None)
 
 Level 3: write the packet, then ingest `reply` when one is given.
 
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](epythet.validation.model.html.md#epythet.validation.model.Finding)], [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-### epythet.validation.review.select_pages(available, , mode='changed', changed=None, sample=8)
+### epythet.validation.review.select_pages(available, `*`, mode='changed', changed=None, sample=8)
 
 Which pages go into the packet.
 
@@ -141,7 +141,7 @@ Raise [`ReplyError`](#epythet.validation.review.ReplyError) unless `reply` satis
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### epythet.validation.review.write_packet(, package, package_version, outdirs, ledger, changed=None, mode='changed', sample=8, screenshots=False, packet_dir=None)
+### epythet.validation.review.write_packet(`*`, package, package_version, outdirs, ledger, changed=None, mode='changed', sample=8, screenshots=False, packet_dir=None)
 
 Write a review packet and return where it is.
 

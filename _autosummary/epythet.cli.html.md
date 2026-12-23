@@ -29,7 +29,7 @@ and writes it to `PROJECT_DIR/docsrc/_build/html`.
 
 The commands `epythet` exposes, in the order they appear in `--help`.
 
-### epythet.cli.CONVENTION *= Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=True, decode=<function argh_decode>, egress=<function argh_egress>)*
+### epythet.cli.CONVENTION *= Convention(naming='by_name_if_has_default', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=True, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>)*
 
 the command
 modules use `from __future__ import annotations`, and `list[str]` must
@@ -49,7 +49,7 @@ maintenance of the artifact ledger.
 
 The v2 source-editing and fleet commands, by their command-line name.
 
-### epythet.cli.ai_artifacts(project_dir, , format='table')
+### epythet.cli.ai_artifacts(project_dir, `*`, format='table')
 
 List the AI agent artifacts a project ships (skills, subagents, instruction files).
 
@@ -62,7 +62,7 @@ generated “For AI agents” documentation page.
   * **project_dir** – the project root
   * **format** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – table (human) or json
 
-### epythet.cli.build_info(project_dir, , no_pypi=False)
+### epythet.cli.build_info(project_dir, `*`, no_pypi=False)
 
 Print the build provenance record for a project as JSON.
 
@@ -77,7 +77,7 @@ are `null` here.
   * **project_dir** – the project root
   * **no_pypi** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – skip the PyPI lookup (also `EPYTHET_PYPI_CHECK=0`)
 
-### epythet.cli.check_pages(repo, , no_url_check=False)
+### epythet.cli.check_pages(repo, `*`, no_url_check=False)
 
 Diagnose GitHub Pages setup for a repo.
 
@@ -85,7 +85,7 @@ Diagnose GitHub Pages setup for a repo.
   * **repo** – GitHub repo as ‘owner/repo’, or path to a local git checkout.
   * **no_url_check** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Skip checking if the docs URL actually responds.
 
-### epythet.cli.configure_pages(repo, , branch='gh-pages', path='/')
+### epythet.cli.configure_pages(repo, `*`, branch='gh-pages', path='/')
 
 Enable or fix GitHub Pages for a repo. Requires gh CLI or GITHUB_TOKEN.
 
@@ -102,7 +102,7 @@ Entry point for the `epythet` console script.
 
 The full `epythet` parser: the flat commands, the tool commands, the `ledger` group.
 
-### epythet.cli.quickstart(project_dir, , ignore=None)
+### epythet.cli.quickstart(project_dir, `*`, ignore=None)
 
 Scaffold docsrc and build the HTML documentation in one go.
 

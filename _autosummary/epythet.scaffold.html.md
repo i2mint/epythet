@@ -1,6 +1,6 @@
 # epythet.scaffold
 
-### epythet.scaffold(config, , verbose=True, pages=None)
+### epythet.scaffold(config, `*`, verbose=True, pages=None)
 
 Write the docsrc files for an already-loaded configuration.
 

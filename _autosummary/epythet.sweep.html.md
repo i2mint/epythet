@@ -91,21 +91,21 @@ Project directories listed in a `.pth`-style manifest (one per line, `#` comment
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
 
-### epythet.sweep.queue_score(counts, , severities)
+### epythet.sweep.queue_score(counts, `*`, severities)
 
 The queue weight of a package from its per-rule finding counts.
 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### epythet.sweep.render_sweep(result, , top=20)
+### epythet.sweep.render_sweep(result, `*`, top=20)
 
 The human report: distribution table, then the queue.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### epythet.sweep.sweep(dirs=(), , manifest=None, levels=(0, 0.5), ignore=(), ledger=None, napoleon=True, linters=False, observe=True, observations_path=None, record=True, limit=None, on_package=None)
+### epythet.sweep.sweep(dirs=(), `*`, manifest=None, levels=(0, 0.5), ignore=(), ledger=None, napoleon=True, linters=False, observe=True, observations_path=None, record=True, limit=None, on_package=None)
 
 Validate every package under `dirs` and `manifest` read-only; return the result.
 

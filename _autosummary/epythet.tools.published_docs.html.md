@@ -55,7 +55,7 @@ Check if a branch exists in a repo.
   * **branch** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The branch name to check for.
   * **headers** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict), [`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[], [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]]) – A function that returns a dictionary of headers
 
-### epythet.tools.published_docs.check_pages_setup(repo_stub, , expected_branch='gh-pages', expected_path='/', check_url=True)
+### epythet.tools.published_docs.check_pages_setup(repo_stub, `*`, expected_branch='gh-pages', expected_path='/', check_url=True)
 
 Diagnose the GitHub Pages setup for a single repo.
 
@@ -81,7 +81,7 @@ Works with either a `GITHUB_TOKEN` env var or an authenticated `gh` CLI.
 >>> check_pages_setup('i2mint/epythet')
 ```
 
-### epythet.tools.published_docs.check_token_scopes(token=None, , verbose=True)
+### epythet.tools.published_docs.check_token_scopes(token=None, `*`, verbose=True)
 
 Check the scopes of a GitHub token.
 
@@ -124,7 +124,7 @@ Retrieves the default branch and current commit SHA for a given GitHub repositor
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### epythet.tools.published_docs.enable_pages(repo_stub, , branch='gh-pages', path='/')
+### epythet.tools.published_docs.enable_pages(repo_stub, `*`, branch='gh-pages', path='/')
 
 Enable or update GitHub Pages for a repo. Uses `gh` CLI or GITHUB_TOKEN.
 

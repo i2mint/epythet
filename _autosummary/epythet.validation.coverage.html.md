@@ -128,7 +128,7 @@ The tagged specimens of a coverage fixture (a specimen may have no docstring at 
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`CoverageCase`](#epythet.validation.coverage.CoverageCase)]
 
-### epythet.validation.coverage.iter_public_objects(package_dir, , ignore=(), files=None, all_entry_points=False)
+### epythet.validation.coverage.iter_public_objects(package_dir, `*`, ignore=(), files=None, all_entry_points=False)
 
 Every public module, class and function under `package_dir`.
 
@@ -201,7 +201,7 @@ False
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### epythet.validation.coverage.run_coverage_level(package_dir, ledger, , ignore=())
+### epythet.validation.coverage.run_coverage_level(package_dir, ledger, `*`, ignore=())
 
 Level 0 coverage: `(findings, objects_checked, objects_undocumented)`.
 

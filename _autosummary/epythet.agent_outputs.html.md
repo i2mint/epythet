@@ -77,7 +77,7 @@ WeasyPrint. Returns `None`, with a printed notice, when neither is installed.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### epythet.agent_outputs.sphinx_settings(, description='')
+### epythet.agent_outputs.sphinx_settings(`*`, description='')
 
 The Sphinx configuration values for the agent outputs.
 
@@ -93,7 +93,7 @@ whenever a module is named `html` and aborts the build.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### epythet.agent_outputs.write_aggregates(html_dir, , package_name, aggregates=('md',))
+### epythet.agent_outputs.write_aggregates(html_dir, `*`, package_name, aggregates=('md',))
 
 Produce the flat single-document twins at the root of a built site.
 

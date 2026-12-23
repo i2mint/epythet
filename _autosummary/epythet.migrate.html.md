@@ -56,7 +56,7 @@ back is the `applier=` seam of [`epythet.repair.repair()`](epythet.repair.html.m
 
 Field names whose conversion round-trips through `docstring_parser`.
 
-### epythet.migrate.convert_fields(region, , to='google')
+### epythet.migrate.convert_fields(region, `*`, to='google')
 
 Convert one RST field block to a Google or NumPy section block, or `None` if unsafe.
 
@@ -103,7 +103,7 @@ which are the same.
 * **Return type:**
   [`RepairReport`](epythet.repair.html.md#epythet.repair.RepairReport)
 
-### epythet.migrate.migrate_style_command(path, , to='google', write=False, ignore=None, ledger=None, no_napoleon=False, no_doctests=False, applier='span', quiet=False)
+### epythet.migrate.migrate_style_command(path, `*`, to='google', write=False, ignore=None, ledger=None, no_napoleon=False, no_doctests=False, applier='span', quiet=False)
 
 Rewrite RST field lists (:param x:) as Google or NumPy sections, one file or package at a time.
 

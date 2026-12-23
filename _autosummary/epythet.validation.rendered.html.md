@@ -150,7 +150,7 @@ members out of the page entirely, so the table row is all a reader sees).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`RenderHit`](#epythet.validation.rendered.RenderHit)]
 
-### epythet.validation.rendered.missing_images(html, , page_dir)
+### epythet.validation.rendered.missing_images(html, `*`, page_dir)
 
 `<img src>` values that resolve to no file next to the page.
 
@@ -168,14 +168,14 @@ Level-2 detector over the `html` output (DR024 at level 2).
 
 Register a level-2 detector; the ledger loader validates `html` rules against it.
 
-### epythet.validation.rendered.render_findings(outdirs, ledger, , docsrc)
+### epythet.validation.rendered.render_findings(outdirs, ledger, `*`, docsrc)
 
 Run every `html`-kind rule of the ledger over the rendered output.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](epythet.validation.model.html.md#epythet.validation.model.Finding)]
 
-### epythet.validation.rendered.run_render_level(project_dir, ledger, , backend, outdir, snapshot=False, update=False, snapshot_dir=None)
+### epythet.validation.rendered.run_render_level(project_dir, ledger, `*`, backend, outdir, snapshot=False, update=False, snapshot_dir=None)
 
 Level 2: render html, text and xml into `outdir` and read them.
 

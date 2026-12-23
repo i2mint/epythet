@@ -78,7 +78,7 @@ Docstring styles ruff’s pydocstyle convention and pydoclint’s `--style` both
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### epythet.validation.lint.run_lint_level(package_dir, , project_dir, style='google', ignore=())
+### epythet.validation.lint.run_lint_level(package_dir, `*`, project_dir, style='google', ignore=())
 
 Level 0: ruff D plus pydoclint, with notes for anything skipped.
 
@@ -90,7 +90,7 @@ on the file’s full path.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](epythet.validation.model.html.md#epythet.validation.model.Finding)], [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-### epythet.validation.lint.run_pydoclint(package_dir, , project_dir, style='google')
+### epythet.validation.lint.run_pydoclint(package_dir, `*`, project_dir, style='google')
 
 Run `pydoclint` if installed; otherwise return a note and no findings.
 
@@ -99,7 +99,7 @@ pydoclint writes its report to stderr, so both streams are parsed.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](epythet.validation.model.html.md#epythet.validation.model.Finding)], [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-### epythet.validation.lint.run_ruff(package_dir, , project_dir, style='google')
+### epythet.validation.lint.run_ruff(package_dir, `*`, project_dir, style='google')
 
 Run `ruff check --select D` and translate its JSON output.
 
