@@ -171,12 +171,29 @@ def _api_generator_settings(config: DocsConfig) -> dict[str, Any]:
         "autosummary_ignore_module_all": False,
         "autodoc_default_options": {"members": True, "show-inheritance": True},
         "templates_path": ["_templates"],  # the ignore-aware module.rst (scaffold)
-        "exclude_patterns": [
-            f"_autosummary/*{pattern.strip('/').replace('/', '.')}*"
-            for pattern in config.api_ignore
-        ],
+        "exclude_patterns": _autosummary_exclude_patterns(config.api_ignore),
         "suppress_warnings": ["toc.excluded", "toc.not_included"],
     }
+
+
+def _autosummary_exclude_patterns(ignore) -> list[str]:
+    """Sphinx ``exclude_patterns`` leaving out the autosummary pages of ignored modules.
+
+    Each ignore entry is a whole dotted part of the module name, as in the
+    ``module.rst`` template (:func:`epythet.scaffold.render_autosummary_module_template`):
+    ``tests/`` leaves out ``pkg.tests`` and ``pkg.tests.x``, never ``pkg.contests``.
+    The patterns are matched against source file names, which end in ``.rst``.
+
+    >>> _autosummary_exclude_patterns(["tests/", "a/b"])
+    ['_autosummary/tests.*', '_autosummary/*.tests.*', '_autosummary/a.b.*', '_autosummary/*.a.b.*']
+    """
+    parts = (pattern.strip("/").replace("/", ".") for pattern in ignore)
+    return [
+        pattern
+        for part in parts
+        if part
+        for pattern in (f"_autosummary/{part}.*", f"_autosummary/*.{part}.*")
+    ]
 
 
 def api_toctree_entry(config: DocsConfig) -> str:

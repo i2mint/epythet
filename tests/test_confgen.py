@@ -59,7 +59,7 @@ def test_autoapi_generator():
 
 def test_autosummary_ignore_becomes_exclude_patterns():
     s = sphinx_settings(_cfg(ignore=["tests/", "scrap/"]))
-    assert "_autosummary/*tests*" in s["exclude_patterns"]
+    assert "_autosummary/*.tests.*" in s["exclude_patterns"]
     assert "_build" in s["exclude_patterns"]
 
 
@@ -167,3 +167,24 @@ def test_css_file_only_when_theme_needs_it():
 def test_llms_txt_suffix_mode_is_append():
     """sphinx-llm's "auto" mode collides the twins of a module named ``html`` (#36)."""
     assert sphinx_settings(_cfg())["llms_txt_suffix_mode"] == "append"
+
+
+def test_autosummary_exclude_matches_whole_module_parts():
+    from sphinx.util.matching import Matcher
+
+    s = sphinx_settings(_cfg(ignore=["tests/", "scrap/"]))
+    excluded = Matcher(s["exclude_patterns"])
+    for page in (
+        "_autosummary/proj.tests.rst",
+        "_autosummary/proj.tests.test_x.rst",
+        "_autosummary/proj.scrap.rst",
+        "_autosummary/proj.__main__.rst",
+    ):
+        assert excluded(page), page
+    for page in (
+        "_autosummary/proj.contests.rst",
+        "_autosummary/scraped.rst",
+        "_autosummary/scraped.core.rst",
+        "_autosummary/proj.tests_util.rst",
+    ):
+        assert not excluded(page), page
