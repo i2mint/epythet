@@ -456,6 +456,28 @@ def configure_github_pages(
         return response
 
 
+#: What GitHub answers a POST to ``/pages`` with when Pages already exist.
+_PAGES_EXIST_STATUSES = frozenset({409, 422})
+
+
+def _http_status(error):
+    """The HTTP status of a failed GitHub call from either backend, or None.
+
+    >>> _http_status(subprocess.CalledProcessError(1, "gh", "", "gh: Conflict (HTTP 409)"))
+    409
+    >>> _http_status(subprocess.CalledProcessError(1, "gh", '{"status":"422"}', ""))
+    422
+    >>> _http_status(subprocess.CalledProcessError(1, "gh", "", "boom")) is None
+    True
+    """
+    response = getattr(error, "response", None)
+    if response is not None:
+        return response.status_code
+    text = f"{getattr(error, 'stderr', '') or ''} {getattr(error, 'stdout', '') or ''}"
+    match = re.search(r'\(HTTP (\d{3})\)|"status":\s*"(\d{3})"', text)
+    return int(match.group(1) or match.group(2)) if match else None
+
+
 def enable_pages(
     repo_stub,
     *,
@@ -468,19 +490,31 @@ def enable_pages(
     ``configure_github_pages`` (which requires ``requests`` and a token), this
     function works out of the box if you have ``gh`` installed and authenticated.
 
-    Returns the API response dict on success, or None on failure.
+    Returns the API response dict on success, or None when GitHub answers 404 to
+    both calls; any other failure raises (409 and 422, "already exists", go on to
+    the update, and raise if that finds nothing).
 
     >>> enable_pages('thorwhalen/denote')  # doctest: +SKIP
     """
     data = {"source": {"branch": branch, "path": path}}
 
-    # Try POST first (create), fall back to PUT (update)
-    result = _github_api_request(f"repos/{repo_stub}/pages", method="POST", data=data)
+    # Try POST first (create), fall back to PUT (update), as the publish action does
+    post_error = None
+    try:
+        result = _github_api_request(
+            f"repos/{repo_stub}/pages", method="POST", data=data
+        )
+    except (subprocess.CalledProcessError, requests.HTTPError) as error:
+        if _http_status(error) not in _PAGES_EXIST_STATUSES:
+            raise
+        post_error, result = error, None
     if result is None:
         # Pages might already exist but misconfigured -- try PUT to update
         result = _github_api_request(
             f"repos/{repo_stub}/pages", method="PUT", data=data
         )
+        if result is None and post_error is not None:
+            raise post_error  # e.g. a 422 that was a real validation error
     return result
 
 
