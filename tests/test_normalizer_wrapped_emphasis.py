@@ -1,0 +1,34 @@
+"""Emphasis that wraps onto the next line of a paragraph is left as written."""
+
+from epythet.normalizer import escape_unmatched_stars, normalize_text
+
+
+def _norm(text):
+    return normalize_text(text, rules=[escape_unmatched_stars])
+
+
+def test_emphasis_wrapped_over_two_lines_is_kept():
+    text = "This is *really\nimportant* to know."
+    assert _norm(text) == text
+
+
+def test_strong_wrapped_over_two_lines_is_kept():
+    text = "Read **the whole\nwarning** first."
+    assert _norm(text) == text
+
+
+def test_a_bare_star_args_is_still_escaped_when_the_next_line_has_emphasis():
+    assert _norm("Takes *args and\nsome *emphasis* too.") == (
+        "Takes \\*args and\nsome *emphasis* too."
+    )
+
+
+def test_a_bare_star_args_with_no_closer_below_is_still_escaped():
+    assert _norm("Takes *args and **kwargs\nlike any function.") == (
+        "Takes \\*args and \\*\\*kwargs\nlike any function."
+    )
+
+
+def test_emphasis_does_not_reach_across_a_blank_line_or_into_a_new_item():
+    assert _norm("Takes *args\n\nthen* more.") == "Takes \\*args\n\nthen* more."
+    assert _norm("- takes *args\n- other* item") == "- takes \\*args\n- other* item"
