@@ -369,7 +369,9 @@ class SphinxBackend:
         docsrc = self.resolve_docsrc(project_dir)
         if docsrc is None:
             return BuildResult(
-                returncode=NO_DOCSRC, log="no conf.py in the docs folder to build", command=command
+                returncode=NO_DOCSRC,
+                log="no conf.py in the docs folder to build",
+                command=command,
             )
         with ExitStack() as stack:
             if self.outdir:
