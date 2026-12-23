@@ -50,16 +50,22 @@ DOCSTRING_LOC_RE = re.compile(
 FILE_LINE_RE = re.compile(r"^(?P<file>.*?)(?::(?P<line>\d+))?$")
 
 
-def _tool_settings(project_dir: Path) -> dict:
-    """The ``[tool.epythet]`` keys a project sets (``{}`` when it has no readable
-    configuration): validation checks what the site build would use.
+def _tool_settings(project_dir: Path) -> tuple[dict, str | None]:
+    """The ``[tool.epythet]`` keys a project sets, and why they could not be read
+    (``({}, reason)``): validation checks what the site build would use.
     """
-    from epythet.config import _read_raw_config
+    from configparser import Error as ConfigParserError
+
+    from epythet.config import ConfigError, _read_raw_config
 
     try:
-        return _read_raw_config(Path(project_dir))
-    except Exception:  # an unreadable config is the config checks' business
-        return {}
+        return _read_raw_config(Path(project_dir)), None
+    except ConfigError as e:
+        if "No pyproject.toml" in str(e):  # nothing configured: the defaults
+            return {}, None
+        return {}, str(e)
+    except (OSError, ValueError, ConfigParserError) as e:
+        return {}, f"{type(e).__name__}: {e}"
 
 
 @dataclass
@@ -343,7 +349,8 @@ class SphinxBackend:
         if self.docsrc:
             docsrc = Path(self.docsrc)
         else:
-            docs_dir = _tool_settings(Path(project_dir)).get("docs_dir") or "docsrc"
+            settings, _ = _tool_settings(Path(project_dir))
+            docs_dir = settings.get("docs_dir") or "docsrc"
             docsrc = Path(project_dir) / docs_dir
         return docsrc if (docsrc / "conf.py").exists() else None
 

@@ -666,7 +666,7 @@ def _files_under(path: Path, *, ignore: Iterable[str]) -> tuple[Path, list[Path]
             p
             for p in sorted(path.rglob("*.py"))
             if "__pycache__" not in p.parts
-            and not any(t in p.as_posix() for t in ignore)
+            and not any(t in p.relative_to(path).as_posix() for t in ignore)
         ]
         if not files:
             raise
