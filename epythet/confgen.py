@@ -16,6 +16,7 @@ consequence of the decision record.
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from epythet.agent_outputs import sphinx_settings as _agent_settings
@@ -182,12 +183,19 @@ def _autosummary_exclude_patterns(ignore) -> list[str]:
     Each ignore entry is a whole dotted part of the module name, as in the
     ``module.rst`` template (:func:`epythet.scaffold.render_autosummary_module_template`):
     ``tests/`` leaves out ``pkg.tests`` and ``pkg.tests.x``, never ``pkg.contests``.
-    The patterns are matched against source file names, which end in ``.rst``.
+    The patterns are matched against source file names, which end in a source
+    suffix (``.rst``). Glob characters in an entry are taken literally, as in the
+    template.
 
     >>> _autosummary_exclude_patterns(["tests/", "a/b"])
     ['_autosummary/tests.*', '_autosummary/*.tests.*', '_autosummary/a.b.*', '_autosummary/*.a.b.*']
+    >>> _autosummary_exclude_patterns(["test_*"])
+    ['_autosummary/test_[*].*', '_autosummary/*.test_[*].*']
     """
-    parts = (pattern.strip("/").replace("/", ".") for pattern in ignore)
+    parts = (
+        re.sub(r"([*?[])", r"[\1]", pattern.strip("/").replace("/", "."))
+        for pattern in ignore
+    )
     return [
         pattern
         for part in parts

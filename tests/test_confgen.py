@@ -188,3 +188,11 @@ def test_autosummary_exclude_matches_whole_module_parts():
         "_autosummary/proj.tests_util.rst",
     ):
         assert not excluded(page), page
+
+
+def test_autosummary_exclude_takes_glob_characters_literally():
+    from sphinx.util.matching import Matcher
+
+    excluded = Matcher(sphinx_settings(_cfg(ignore=["test_*"]))["exclude_patterns"])
+    assert excluded("_autosummary/proj.test_*.rst")
+    assert not excluded("_autosummary/proj.test_foo.rst")
