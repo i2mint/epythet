@@ -189,12 +189,15 @@ with or without the blank line, so inserting one only trips `D412`
 
 Escape `*args` and `**kwargs` in prose so they are not read as emphasis.
 
-Only a star run that is never closed on the same line is escaped, so real
-`*emphasis*` and `**strong**` are untouched.
+Only a star run that is never closed, on its line or on the next line of the
+same paragraph, is escaped, so real `*emphasis*` and `**strong**` (even
+wrapped over two lines) are untouched.
 
 ```pycon
 >>> normalize_text("Takes *args and **kwargs, *really*.", rules=[escape_unmatched_stars])
 'Takes \\*args and \\*\\*kwargs, *really*.'
+>>> normalize_text("A *wrapped\nemphasis*.", rules=[escape_unmatched_stars])
+'A *wrapped\nemphasis*.'
 ```
 
 * **Return type:**

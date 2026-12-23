@@ -689,7 +689,9 @@
         <span class="n">docsrc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">resolve_docsrc</span><span class="p">(</span><span class="n">project_dir</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">docsrc</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">BuildResult</span><span class="p">(</span>
-                <span class="n">returncode</span><span class="o">=</span><span class="n">NO_DOCSRC</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="s2">"no conf.py in the docs folder to build"</span><span class="p">,</span> <span class="n">command</span><span class="o">=</span><span class="n">command</span>
+                <span class="n">returncode</span><span class="o">=</span><span class="n">NO_DOCSRC</span><span class="p">,</span>
+                <span class="n">log</span><span class="o">=</span><span class="s2">"no conf.py in the docs folder to build"</span><span class="p">,</span>
+                <span class="n">command</span><span class="o">=</span><span class="n">command</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="k">with</span> <span class="n">ExitStack</span><span class="p">()</span> <span class="k">as</span> <span class="n">stack</span><span class="p">:</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">outdir</span><span class="p">:</span>
@@ -854,7 +856,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=d5be9dbb"></script>
+</div><script src="../../../_static/documentation_options.js?v=7cfee9dd"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

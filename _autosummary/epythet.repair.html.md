@@ -24,8 +24,8 @@ narrow:
   rubric: napoleon renders it as that rubric already, so the rewrite would
   churn the source for no change on the page ([`UNSAFE_RULES`](#epythet.repair.UNSAFE_RULES) lists both
   with the reason).
-- The normalizer’s own rule applies twice over here: \*\*rewrite only what is
-  unambiguous, otherwise report.\*\* A `#` line that could be a comment, a
+- The normalizer’s own rule applies twice over here: **rewrite only what is
+  unambiguous, otherwise report.** A `#` line that could be a comment, a
   `term:` over an indented paragraph, an entry inside an `Args:` body, a
   drawing made of arrows: none is touched, and the author’s blank lines
   before the closing quotes are kept as written.

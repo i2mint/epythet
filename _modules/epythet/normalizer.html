@@ -1038,25 +1038,49 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">escape_unmatched_stars</span><span class="p">(</span><span class="n">lines</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Escape ``*args`` and ``**kwargs`` in prose so they are not read as emphasis.</span>
 
-<span class="sd">    Only a star run that is never closed on the same line is escaped, so real</span>
-<span class="sd">    ``*emphasis*`` and ``**strong**`` are untouched.</span>
+<span class="sd">    Only a star run that is never closed, on its line or on the next line of the</span>
+<span class="sd">    same paragraph, is escaped, so real ``*emphasis*`` and ``**strong**`` (even</span>
+<span class="sd">    wrapped over two lines) are untouched.</span>
 
 <span class="sd">    &gt;&gt;&gt; normalize_text("Takes *args and **kwargs, *really*.", rules=[escape_unmatched_stars])</span>
 <span class="sd">    'Takes \\\\*args and \\\\*\\\\*kwargs, *really*.'</span>
+<span class="sd">    &gt;&gt;&gt; normalize_text("A *wrapped\\nemphasis*.", rules=[escape_unmatched_stars])</span>
+<span class="sd">    'A *wrapped\\nemphasis*.'</span>
 <span class="sd">    """</span>
     <span class="n">contexts</span> <span class="o">=</span> <span class="n">line_contexts</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">[</span>
-        <span class="n">_outside_literal_spans</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">_escape_stars_in_segment</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">ctx</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_CODE_CONTEXTS</span>
-        <span class="k">else</span> <span class="n">line</span>
-        <span class="k">for</span> <span class="n">line</span><span class="p">,</span> <span class="n">ctx</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">lines</span><span class="p">,</span> <span class="n">contexts</span><span class="p">)</span>
-    <span class="p">]</span></div>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">lines</span><span class="p">,</span> <span class="n">contexts</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="n">ctx</span> <span class="ow">in</span> <span class="n">_CODE_CONTEXTS</span><span class="p">:</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+            <span class="k">continue</span>
+        <span class="n">tail</span> <span class="o">=</span> <span class="n">_paragraph_continuation</span><span class="p">(</span><span class="n">lines</span><span class="p">,</span> <span class="n">contexts</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_outside_literal_spans</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">_escape_stars_in_segment</span><span class="p">,</span> <span class="n">tail</span><span class="o">=</span><span class="n">tail</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">out</span></div>
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_escape_stars_in_segment</span><span class="p">(</span><span class="n">segment</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_paragraph_continuation</span><span class="p">(</span><span class="n">lines</span><span class="p">,</span> <span class="n">contexts</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The next line of ``lines[k]``'s paragraph, without its literal spans, where</span>
+<span class="sd">    an emphasis opened on line ``k`` may close (``""`` when there is none)."""</span>
+    <span class="k">if</span> <span class="n">k</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&gt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span> <span class="ow">or</span> <span class="n">contexts</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_PROSE_LIKE</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">""</span>
+    <span class="n">line</span><span class="p">,</span> <span class="n">nxt</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">lines</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">contexts</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_PROSE_LIKE</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">nxt</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="ow">or</span> <span class="n">_MARKER_RE</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">nxt</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">""</span>
+    <span class="k">if</span> <span class="n">_ENTRY_START_RE</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">nxt</span><span class="p">):</span>  <span class="c1"># a new ``name:`` / ``name (type):`` entry</span>
+        <span class="k">return</span> <span class="s2">""</span>
+    <span class="k">if</span> <span class="n">contexts</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">==</span> <span class="n">PROSE</span> <span class="ow">and</span> <span class="n">indent_of</span><span class="p">(</span><span class="n">nxt</span><span class="p">)</span> <span class="o">!=</span> <span class="n">indent_of</span><span class="p">(</span><span class="n">line</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">""</span>  <span class="c1"># an indented line starts a definition, its own inline context</span>
+    <span class="k">return</span> <span class="n">_LITERAL_SPAN_RE</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">nxt</span><span class="p">,</span> <span class="n">maxsplit</span><span class="o">=</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+
+<span class="c1">#: A line starting a Google-style ``Args:`` entry, which napoleon makes its own field.</span>
+<span class="n">_ENTRY_START_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^\s*\*{0,2}\w+(\s*\(.*\))?:(\s|$)"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_escape_stars_in_segment</span><span class="p">(</span><span class="n">segment</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tail</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="k">for</span> <span class="n">delim</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"**"</span><span class="p">,</span> <span class="s2">"*"</span><span class="p">):</span>
-        <span class="n">segment</span> <span class="o">=</span> <span class="n">_escape_unclosed</span><span class="p">(</span><span class="n">segment</span><span class="p">,</span> <span class="n">delim</span><span class="p">)</span>
+        <span class="n">segment</span> <span class="o">=</span> <span class="n">_escape_unclosed</span><span class="p">(</span><span class="n">segment</span><span class="p">,</span> <span class="n">delim</span><span class="p">,</span> <span class="n">tail</span><span class="o">=</span><span class="n">tail</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">segment</span>
 
 
@@ -1064,13 +1088,16 @@
     <span class="k">return</span> <span class="n">ch</span><span class="o">.</span><span class="n">isalnum</span><span class="p">()</span> <span class="ow">or</span> <span class="n">ch</span> <span class="o">==</span> <span class="s2">"_"</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_escape_unclosed</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">delim</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Escape each ``delim`` that opens an emphasis nobody closes on this line.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_escape_unclosed</span><span class="p">(</span><span class="n">line</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">delim</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">tail</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Escape each ``delim`` that opens an emphasis nobody closes on this line,</span>
+<span class="sd">    or in ``tail``, the next line of its paragraph.</span>
 
 <span class="sd">    A second opener before any closer (``*args and *really*``) means the first</span>
 <span class="sd">    one was never meant as markup, even though docutils would pair them.</span>
 <span class="sd">    """</span>
     <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">delim</span><span class="p">)</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">line</span> <span class="o">+</span> <span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="n">tail</span> <span class="k">if</span> <span class="n">tail</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">opens_at</span><span class="p">(</span><span class="n">i</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">(</span>
@@ -1089,7 +1116,7 @@
 
     <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">end</span><span class="p">:</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">opens_at</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>
             <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
             <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
@@ -1100,7 +1127,12 @@
                 <span class="n">j</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
                 <span class="k">break</span>
             <span class="n">j</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">delim</span><span class="p">,</span> <span class="n">j</span> <span class="o">+</span> <span class="n">n</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">j</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">j</span> <span class="o">&gt;=</span> <span class="n">end</span> <span class="ow">and</span> <span class="n">delim</span> <span class="o">==</span> <span class="s2">"*"</span> <span class="ow">and</span> <span class="s2">"*"</span> <span class="ow">in</span> <span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="n">s</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span> <span class="p">:</span> <span class="n">j</span> <span class="o">+</span> <span class="mi">2</span><span class="p">]):</span>
+            <span class="n">j</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>  <span class="c1"># a star of a ``**`` run on the next line closes nothing</span>
+        <span class="k">if</span> <span class="n">j</span> <span class="o">&gt;=</span> <span class="n">end</span><span class="p">:</span>  <span class="c1"># closed on the next line: the rest of this line is inside</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">end</span><span class="p">])</span>
+            <span class="n">i</span> <span class="o">=</span> <span class="n">end</span>
+        <span class="k">elif</span> <span class="n">j</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
             <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="n">i</span> <span class="p">:</span> <span class="n">j</span> <span class="o">+</span> <span class="n">n</span><span class="p">])</span>
             <span class="n">i</span> <span class="o">=</span> <span class="n">j</span> <span class="o">+</span> <span class="n">n</span>
         <span class="k">else</span><span class="p">:</span>
@@ -1278,15 +1310,19 @@
     <span class="k">return</span> <span class="n">out</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_outside_literal_spans</span><span class="p">(</span><span class="n">line</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">transform</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Apply ``transform`` to the parts of ``line`` that are not inside backticks."""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_outside_literal_spans</span><span class="p">(</span>
+    <span class="n">line</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">transform</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">tail</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Apply ``transform`` to the parts of ``line`` that are not inside backticks;</span>
+<span class="sd">    with ``tail``, the last part is transformed as ``transform(part, tail)``."""</span>
     <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">pos</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">_LITERAL_SPAN_RE</span><span class="o">.</span><span class="n">finditer</span><span class="p">(</span><span class="n">line</span><span class="p">):</span>
         <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">transform</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="n">pos</span> <span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">start</span><span class="p">()]))</span>
         <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
         <span class="n">pos</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">end</span><span class="p">()</span>
-    <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">transform</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="n">pos</span><span class="p">:]))</span>
+    <span class="n">last</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="n">pos</span><span class="p">:]</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">transform</span><span class="p">(</span><span class="n">last</span><span class="p">,</span> <span class="n">tail</span><span class="p">)</span> <span class="k">if</span> <span class="n">tail</span> <span class="k">else</span> <span class="n">transform</span><span class="p">(</span><span class="n">last</span><span class="p">))</span>
     <span class="k">return</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
 </pre></div>
         </article>
@@ -1316,7 +1352,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=d5be9dbb"></script>
+</div><script src="../../_static/documentation_options.js?v=7cfee9dd"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

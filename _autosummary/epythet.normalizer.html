@@ -525,10 +525,13 @@ with or without the blank line, so inserting one only trips <code class="docutil
 <dt class="sig sig-object py" id="epythet.normalizer.escape_unmatched_stars">
 <span class="sig-prename descclassname"><span class="pre">epythet.normalizer.</span></span><span class="sig-name descname"><span class="pre">escape_unmatched_stars</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lines</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/epythet/normalizer.html#escape_unmatched_stars"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#epythet.normalizer.escape_unmatched_stars" title="Link to this definition">¶</a></dt>
 <dd><p>Escape <code class="docutils literal notranslate"><span class="pre">*args</span></code> and <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code> in prose so they are not read as emphasis.</p>
-<p>Only a star run that is never closed on the same line is escaped, so real
-<code class="docutils literal notranslate"><span class="pre">*emphasis*</span></code> and <code class="docutils literal notranslate"><span class="pre">**strong**</span></code> are untouched.</p>
+<p>Only a star run that is never closed, on its line or on the next line of the
+same paragraph, is escaped, so real <code class="docutils literal notranslate"><span class="pre">*emphasis*</span></code> and <code class="docutils literal notranslate"><span class="pre">**strong**</span></code> (even
+wrapped over two lines) are untouched.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">normalize_text</span><span class="p">(</span><span class="s2">"Takes *args and **kwargs, *really*."</span><span class="p">,</span> <span class="n">rules</span><span class="o">=</span><span class="p">[</span><span class="n">escape_unmatched_stars</span><span class="p">])</span>
 <span class="go">'Takes \\*args and \\*\\*kwargs, *really*.'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">normalize_text</span><span class="p">(</span><span class="s2">"A *wrapped</span><span class="se">\n</span><span class="s2">emphasis*."</span><span class="p">,</span> <span class="n">rules</span><span class="o">=</span><span class="p">[</span><span class="n">escape_unmatched_stars</span><span class="p">])</span>
+<span class="go">'A *wrapped\nemphasis*.'</span>
 </pre></div>
 </div>
 <dl class="field-list simple">
@@ -908,7 +911,7 @@ napoleon (priority 500) sees the docstring.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=d5be9dbb"></script>
+</div><script src="../_static/documentation_options.js?v=7cfee9dd"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

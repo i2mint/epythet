@@ -1,4 +1,4 @@
-> built 2026-12-23 16:35 UTC from 989ca00 (master) · epythet 0.2.28. Details: build_info.json
+> built 2026-12-23 16:45 UTC from ecf9bb1 (master) · epythet 0.2.29. Details: build_info.json
 
 # index.html.md
 
@@ -2111,12 +2111,15 @@ with or without the blank line, so inserting one only trips `D412`
 
 Escape `*args` and `**kwargs` in prose so they are not read as emphasis.
 
-Only a star run that is never closed on the same line is escaped, so real
-`*emphasis*` and `**strong**` are untouched.
+Only a star run that is never closed, on its line or on the next line of the
+same paragraph, is escaped, so real `*emphasis*` and `**strong**` (even
+wrapped over two lines) are untouched.
 
 ```pycon
 >>> normalize_text("Takes *args and **kwargs, *really*.", rules=[escape_unmatched_stars])
 'Takes \\*args and \\*\\*kwargs, *really*.'
+>>> normalize_text("A *wrapped\nemphasis*.", rules=[escape_unmatched_stars])
+'A *wrapped\nemphasis*.'
 ```
 
 * **Return type:**
@@ -2923,8 +2926,8 @@ narrow:
   rubric: napoleon renders it as that rubric already, so the rewrite would
   churn the source for no change on the page ([`UNSAFE_RULES`](_autosummary/epythet.repair.html.md#epythet.repair.UNSAFE_RULES) lists both
   with the reason).
-- The normalizer’s own rule applies twice over here: \*\*rewrite only what is
-  unambiguous, otherwise report.\*\* A `#` line that could be a comment, a
+- The normalizer’s own rule applies twice over here: **rewrite only what is
+  unambiguous, otherwise report.** A `#` line that could be a comment, a
   `term:` over an indented paragraph, an entry inside an `Args:` body, a
   drawing made of arrows: none is touched, and the author’s blank lines
   before the closing quotes are kept as written.
@@ -3263,7 +3266,7 @@ Environment variable carrying JSON config overrides (set by `epythet make`).
 
 Environment variable naming the project root (set by `epythet make`).
 
-### epythet.sphinx_conf.epythet_config *= DocsConfig(project_dir=PosixPath('/home/runner/work/epythet/epythet'), name='epythet', version='0.2.28', author='', description='Beautiful, correct documentation from a Python package, with no boilerplate: Sphinx, README landing page, nested API tree, themes, docstring normalizer, agent-facing outputs, GitHub Pages', display_name='epythet', copyright='', repo_url='https://github.com/i2mint/epythet', theme='auto', accent='', mode='auto', theme_options={}, readme={'humor': True, 'agentic_first': True}, ignore=('tests/', 'scrap/', 'examples/', 'ledger/'), ignore_extra=('ledger/',), api_generator='autosummary', agent_outputs=True, aggregates=('md',), ai_artifacts=True, ai_artifacts_template='', provenance=True, provenance_template='', package_dir=PosixPath('/home/runner/work/epythet/epythet/epythet'), docs_dir='docsrc', site_extra=())*
+### epythet.sphinx_conf.epythet_config *= DocsConfig(project_dir=PosixPath('/home/runner/work/epythet/epythet'), name='epythet', version='0.2.29', author='', description='Beautiful, correct documentation from a Python package, with no boilerplate: Sphinx, README landing page, nested API tree, themes, docstring normalizer, agent-facing outputs, GitHub Pages', display_name='epythet', copyright='', repo_url='https://github.com/i2mint/epythet', theme='auto', accent='', mode='auto', theme_options={}, readme={'humor': True, 'agentic_first': True}, ignore=('tests/', 'scrap/', 'examples/', 'ledger/'), ignore_extra=('ledger/',), api_generator='autosummary', agent_outputs=True, aggregates=('md',), ai_artifacts=True, ai_artifacts_template='', provenance=True, provenance_template='', package_dir=PosixPath('/home/runner/work/epythet/epythet/epythet'), docs_dir='docsrc', site_extra=())*
 
 The [`DocsConfig`](_autosummary/epythet.config.html.md#epythet.config.DocsConfig) this configuration was generated from.
 
@@ -6700,16 +6703,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 16:35 UTC** from commit 989ca00 on branch master, for **epythet 0.2.28** (from pyproject.toml).
+This documentation was built on **2026-12-23 16:45 UTC** from commit ecf9bb1 on branch master, for **epythet 0.2.29** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.2.29) is behind the latest release on PyPI (0.2.30): `pip install epythet` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 989ca008b8c71761ac9958c37f93679f6a76ab6c |
+| Commit              | ecf9bb1087fb7b52865eb0602bcc3ee6d8c7b033 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -6720,15 +6725,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/epythet                                                                |
-| Run          | 51382755086                                                                   |
+| Run          | 51384930702                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 989ca008b8c71761ac9958c37f93679f6a76ab6c (in the history of the built commit) |
+| Event commit | ecf9bb1087fb7b52865eb0602bcc3ee6d8c7b033 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.28  |
+| epythet  | 0.2.29  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -6747,14 +6752,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.2.28, the same as the documented version.
+Latest release: 0.2.30, newer than the documented version (0.2.29).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/epythet && cd epythet
-git checkout 989ca008b8c71761ac9958c37f93679f6a76ab6c
-pip install "epythet==0.2.28"
+git checkout ecf9bb1087fb7b52865eb0602bcc3ee6d8c7b033
+pip install "epythet==0.2.29"
 epythet quickstart . --ignore tests/ scrap/ examples/ ledger/
 ```
 

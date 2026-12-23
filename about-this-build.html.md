@@ -1,15 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-23 16:35 UTC** from commit 989ca00 on branch master, for **epythet 0.2.28** (from pyproject.toml).
+This documentation was built on **2026-12-23 16:45 UTC** from commit ecf9bb1 on branch master, for **epythet 0.2.29** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.2.29) is behind the latest release on PyPI (0.2.30): `pip install epythet` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 989ca008b8c71761ac9958c37f93679f6a76ab6c |
+| Commit              | ecf9bb1087fb7b52865eb0602bcc3ee6d8c7b033 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,15 +22,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/epythet                                                                |
-| Run          | 51382755086                                                                   |
+| Run          | 51384930702                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 989ca008b8c71761ac9958c37f93679f6a76ab6c (in the history of the built commit) |
+| Event commit | ecf9bb1087fb7b52865eb0602bcc3ee6d8c7b033 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.28  |
+| epythet  | 0.2.29  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -47,14 +49,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.2.28, the same as the documented version.
+Latest release: 0.2.30, newer than the documented version (0.2.29).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/epythet && cd epythet
-git checkout 989ca008b8c71761ac9958c37f93679f6a76ab6c
-pip install "epythet==0.2.28"
+git checkout ecf9bb1087fb7b52865eb0602bcc3ee6d8c7b033
+pip install "epythet==0.2.29"
 epythet quickstart . --ignore tests/ scrap/ examples/ ledger/
 ```
 
