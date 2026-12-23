@@ -34,6 +34,38 @@ def test_pdf_alone_is_made_without_publishing_the_md(tmp_path, monkeypatch):
     assert set(written) == {"pdf"} and (site / "pkg.pdf").is_file()
     assert seen == ["pkg.md"]  # the title comes from the package name
     assert not (site / "pkg.md").exists()
+    assert (site / agent_outputs.LLMS_FULL_TXT).is_file()
+    assert agent_outputs.LLMS_FULL_TXT in (site / "llms.txt").read_text()
+
+
+def test_pdf_alone_ignores_an_md_left_by_an_earlier_build(tmp_path, monkeypatch):
+    seen = []
+
+    def render(md_path, pdf_path):
+        seen.append(Path(md_path).read_text())
+        Path(pdf_path).write_bytes(b"%PDF")
+        return Path(pdf_path)
+
+    monkeypatch.setattr(agent_outputs, "markdown_to_pdf", render)
+    site = _site(tmp_path)
+    (site / "pkg.md").write_text("stale")
+    agent_outputs.write_aggregates(site, package_name="pkg", aggregates=("pdf",))
+    assert seen == ["# pkg\n\nAll of it.\n"]
+
+
+def test_a_renderer_that_cannot_run_skips_the_pdf(tmp_path, monkeypatch, capsys):
+    def broken(html, pdf_path):
+        raise RuntimeError("Executable doesn't exist")
+
+    def missing(html, pdf_path):
+        raise ImportError
+
+    monkeypatch.setattr(agent_outputs, "_pdf_via_playwright", broken)
+    monkeypatch.setattr(agent_outputs, "_pdf_via_weasyprint", missing)
+    md = tmp_path / "pkg.md"
+    md.write_text("# pkg\n")
+    assert agent_outputs.markdown_to_pdf(md, tmp_path / "pkg.pdf") is None
+    assert "could not render" in capsys.readouterr().out
 
 
 def test_both_still_make_both(tmp_path, monkeypatch):

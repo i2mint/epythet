@@ -118,9 +118,10 @@ def write_aggregates(
         shutil.move(str(full), str(md_target))
         _point_llms_txt_at(html_dir / "llms.txt", LLMS_FULL_TXT, md_target.name)
         written["md"] = md_target
-    if "pdf" in aggregates and (md_target.is_file() or full.is_file()):
+    source_md = "md" in written  # else an .md left by an earlier build may be stale
+    if "pdf" in aggregates and (source_md or full.is_file()):
         pdf_target = html_dir / f"{package_name}.pdf"
-        if md_target.is_file():
+        if source_md:
             pdf = markdown_to_pdf(md_target, pdf_target)
         else:  # no .md twin asked for: render from a copy named like it (the title)
             with tempfile.TemporaryDirectory() as tmp:
@@ -141,7 +142,9 @@ def markdown_to_pdf(md_path: Path, pdf_path: Path) -> Path | None:
     """Render a Markdown file to PDF, without LaTeX.
 
     Tries, in order: Playwright (Chromium print-to-PDF, best fidelity) and
-    WeasyPrint. Returns ``None``, with a printed notice, when neither is installed.
+    WeasyPrint. Returns ``None``, with a printed notice, when neither is installed
+    or neither can run (Playwright without its browser, WeasyPrint without its
+    system libraries): a missing PDF does not fail the build.
     """
     html = _markdown_to_html(md_path)
     for renderer in (_pdf_via_playwright, _pdf_via_weasyprint):
@@ -149,6 +152,10 @@ def markdown_to_pdf(md_path: Path, pdf_path: Path) -> Path | None:
             renderer(html, pdf_path)
             return pdf_path
         except ImportError:
+            continue
+        except Exception as error:  # installed but cannot run
+            print(f"{renderer.__name__.removeprefix('_pdf_via_')} could not render "
+                  f"{pdf_path.name}: {error}")
             continue
     print(
         f"Skipping {pdf_path.name}: no PDF renderer installed. "
