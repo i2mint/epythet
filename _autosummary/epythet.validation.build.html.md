@@ -105,7 +105,8 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 The default (and only shipped) backend: `sphinx-build -b html -W`.
 
-`docsrc` defaults to `<project>/docsrc`, the directory epythet
+`docsrc` defaults to the project’s `[tool.epythet] docs_dir`
+(`<project>/docsrc` unless configured), the directory epythet
 generates. `outdir` defaults to a temporary directory so validation
 never litters the repository.
 
@@ -132,6 +133,9 @@ level 3 packs it for review. The caller owns `outdir`.
 #### resolve_docsrc(project_dir)
 
 The Sphinx source directory, or `None` when there is none to build.
+
+`docsrc` when given, else the project’s `[tool.epythet] docs_dir`
+(`docsrc` by default), the directory the site is built from.
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [`None`](https://docs.python.org/3/builtins/constants.html#None)

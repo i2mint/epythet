@@ -1,17 +1,15 @@
 # About this build
 
-This documentation was built on **2026-12-23 15:19 UTC** from commit 1388b01 on branch master, for **epythet 0.2.28** (from pyproject.toml).
+This documentation was built on **2026-12-23 16:35 UTC** from commit 989ca00 on branch master, for **epythet 0.2.28** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.2.28) is ahead of the latest release on PyPI (0.2.27): these docs describe unreleased code.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 1388b01665c2c74e1951e6b5a21d50ad9ee8c2bd |
+| Commit              | 989ca008b8c71761ac9958c37f93679f6a76ab6c |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +20,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/epythet                                                                |
-| Run          | 51366198922                                                                   |
+| Run          | 51382755086                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 0e1715e6b791cad5d725082eb4f28a6a9b70328f (in the history of the built commit) |
+| Event commit | 989ca008b8c71761ac9958c37f93679f6a76ab6c (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +47,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.2.27, older than the documented version (0.2.28).
+Latest release: 0.2.28, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/epythet && cd epythet
-git checkout 1388b01665c2c74e1951e6b5a21d50ad9ee8c2bd
+git checkout 989ca008b8c71761ac9958c37f93679f6a76ab6c
 pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/ ledger/
 ```

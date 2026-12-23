@@ -1,4 +1,4 @@
-> built 2026-12-23 15:19 UTC from 1388b01 (master) · epythet 0.2.28. Details: build_info.json
+> built 2026-12-23 16:35 UTC from 989ca00 (master) · epythet 0.2.28. Details: build_info.json
 
 # index.html.md
 
@@ -4945,7 +4945,8 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 The default (and only shipped) backend: `sphinx-build -b html -W`.
 
-`docsrc` defaults to `<project>/docsrc`, the directory epythet
+`docsrc` defaults to the project’s `[tool.epythet] docs_dir`
+(`<project>/docsrc` unless configured), the directory epythet
 generates. `outdir` defaults to a temporary directory so validation
 never litters the repository.
 
@@ -4972,6 +4973,9 @@ level 3 packs it for review. The caller owns `outdir`.
 #### resolve_docsrc(project_dir)
 
 The Sphinx source directory, or `None` when there is none to build.
+
+`docsrc` when given, else the project’s `[tool.epythet] docs_dir`
+(`docsrc` by default), the directory the site is built from.
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
@@ -5080,8 +5084,8 @@ with –fail-on-review; 20 ledger integrity failure; 1 internal error.
   * **ledger** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Directory of extra rule YAML files overlaid on the bundled ledger.
   * **style** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Docstring convention for the linters: google, numpy, or sphinx.
   * **no_napoleon** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Parse docstrings without napoleon’s Google/NumPy pre-processing.
-  * **ignore** ([`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Skip files whose path contains any of these strings (several after one -i, or -i repeated).
-  * **docsrc** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Sphinx source directory for level 2 (default: <project>/docsrc).
+  * **ignore** ([`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Skip files whose path contains any of these strings (several after one -i, or -i repeated; default: [tool.epythet] ignore).
+  * **docsrc** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Sphinx source directory for level 2 (default: [tool.epythet] docs_dir, else <project>/docsrc).
   * **no_observe** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Do not append findings to the ledger’s observations file.
   * **no_linters** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Level 0 without ruff and pydoclint (coverage detectors only).
   * **max_per_rule** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – How many findings to show per rule in the table.
@@ -5673,6 +5677,10 @@ business, but silence would hide a docstring from the ledger).
 
 Every `.py` in the package tree, skipping caches, non-package dirs and `ignore` substrings.
 
+`ignore` is matched against the path from the project root (the nearest
+folder holding `pyproject.toml` or `setup.cfg`, as the linters’ findings
+are), so the folders a project sits in never match.
+
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
 
@@ -5766,7 +5774,7 @@ Level 0: ruff D plus pydoclint, with notes for anything skipped.
 `ignore` is the `--ignore` list every other level applies at file
 discovery; the linters walk the package themselves, so their findings are
 filtered by the same predicate ([`is_ignored()`](_autosummary/epythet.validation.docstrings.html.md#epythet.validation.docstrings.is_ignored))
-on the file’s full path.
+on the file’s path from the project root.
 
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](_autosummary/epythet.validation.model.html.md#epythet.validation.model.Finding)], [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
@@ -6692,18 +6700,16 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 15:19 UTC** from commit 1388b01 on branch master, for **epythet 0.2.28** (from pyproject.toml).
+This documentation was built on **2026-12-23 16:35 UTC** from commit 989ca00 on branch master, for **epythet 0.2.28** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.2.28) is ahead of the latest release on PyPI (0.2.27): these docs describe unreleased code.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 1388b01665c2c74e1951e6b5a21d50ad9ee8c2bd |
+| Commit              | 989ca008b8c71761ac9958c37f93679f6a76ab6c |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -6714,9 +6720,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/epythet                                                                |
-| Run          | 51366198922                                                                   |
+| Run          | 51382755086                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 0e1715e6b791cad5d725082eb4f28a6a9b70328f (in the history of the built commit) |
+| Event commit | 989ca008b8c71761ac9958c37f93679f6a76ab6c (in the history of the built commit) |
 
 ## Tools
 
@@ -6741,13 +6747,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.2.27, older than the documented version (0.2.28).
+Latest release: 0.2.28, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/epythet && cd epythet
-git checkout 1388b01665c2c74e1951e6b5a21d50ad9ee8c2bd
+git checkout 989ca008b8c71761ac9958c37f93679f6a76ab6c
 pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/ ledger/
 ```

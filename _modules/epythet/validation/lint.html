@@ -484,6 +484,17 @@
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_from_project</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">project_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``file`` relative to ``project_dir`` when it lies inside it."""</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">is_absolute</span><span class="p">():</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">path</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">project_dir</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">path</span>
+    <span class="k">return</span> <span class="n">path</span>
+
+
 <div class="viewcode-block" id="run_lint_level">
 <a class="viewcode-back" href="../../../_autosummary/epythet.validation.lint.html#epythet.validation.lint.run_lint_level">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">run_lint_level</span><span class="p">(</span>
@@ -498,7 +509,7 @@
 <span class="sd">    ``ignore`` is the ``--ignore`` list every other level applies at file</span>
 <span class="sd">    discovery; the linters walk the package themselves, so their findings are</span>
 <span class="sd">    filtered by the same predicate (:func:`~epythet.validation.docstrings.is_ignored`)</span>
-<span class="sd">    on the file's full path.</span>
+<span class="sd">    on the file's path from the project root.</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">epythet.validation.docstrings</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_ignored</span>
 
@@ -510,7 +521,7 @@
         <span class="n">findings</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
             <span class="n">f</span>
             <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">found</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">file</span> <span class="ow">and</span> <span class="n">is_ignored</span><span class="p">(</span><span class="n">project_dir</span> <span class="o">/</span> <span class="n">f</span><span class="o">.</span><span class="n">file</span><span class="p">,</span> <span class="n">ignore</span><span class="p">))</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">file</span> <span class="ow">and</span> <span class="n">is_ignored</span><span class="p">(</span><span class="n">_from_project</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">file</span><span class="p">,</span> <span class="n">project_dir</span><span class="p">),</span> <span class="n">ignore</span><span class="p">))</span>
         <span class="p">)</span>
         <span class="n">notes</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">noted</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">findings</span><span class="p">,</span> <span class="n">notes</span></div>

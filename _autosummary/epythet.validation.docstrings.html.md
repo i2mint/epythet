@@ -90,5 +90,9 @@ business, but silence would hide a docstring from the ledger).
 
 Every `.py` in the package tree, skipping caches, non-package dirs and `ignore` substrings.
 
+`ignore` is matched against the path from the project root (the nearest
+folder holding `pyproject.toml` or `setup.cfg`, as the linters’ findings
+are), so the folders a project sits in never match.
+
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]

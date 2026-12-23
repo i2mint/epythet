@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T15:19:05Z",
+  "built_at": "2026-12-23T16:35:30Z",
   "package": {
     "name": "epythet",
     "version": "0.2.28",
@@ -9,24 +9,24 @@
   },
   "git": {
     "available": true,
-    "commit": "1388b01665c2c74e1951e6b5a21d50ad9ee8c2bd",
-    "short_commit": "1388b01",
+    "commit": "989ca008b8c71761ac9958c37f93679f6a76ab6c",
+    "short_commit": "989ca00",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/epythet",
-    "commit_url": "https://github.com/i2mint/epythet/commit/1388b01665c2c74e1951e6b5a21d50ad9ee8c2bd",
+    "commit_url": "https://github.com/i2mint/epythet/commit/989ca008b8c71761ac9958c37f93679f6a76ab6c",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/epythet",
-    "sha": "0e1715e6b791cad5d725082eb4f28a6a9b70328f",
+    "sha": "989ca008b8c71761ac9958c37f93679f6a76ab6c",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "51366198922",
-    "run_url": "https://github.com/i2mint/epythet/actions/runs/51366198922",
+    "run_id": "51382755086",
+    "run_url": "https://github.com/i2mint/epythet/actions/runs/51382755086",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -61,16 +61,14 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.2.27",
-    "relation": "ahead",
+    "latest": "0.2.28",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/epythet && cd epythet\ngit checkout 1388b01665c2c74e1951e6b5a21d50ad9ee8c2bd\npip install \"epythet==0.2.28\"\nepythet quickstart . --ignore tests/ scrap/ examples/ ledger/",
+  "reproduce": "git clone https://github.com/i2mint/epythet && cd epythet\ngit checkout 989ca008b8c71761ac9958c37f93679f6a76ab6c\npip install \"epythet==0.2.28\"\nepythet quickstart . --ignore tests/ scrap/ examples/ ledger/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.2.28) is ahead of the latest release on PyPI (0.2.27): these docs describe unreleased code."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }

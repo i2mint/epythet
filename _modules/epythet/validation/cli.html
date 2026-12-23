@@ -346,8 +346,8 @@
 <span class="sd">    :param ledger: Directory of extra rule YAML files overlaid on the bundled ledger.</span>
 <span class="sd">    :param style: Docstring convention for the linters: google, numpy, or sphinx.</span>
 <span class="sd">    :param no_napoleon: Parse docstrings without napoleon's Google/NumPy pre-processing.</span>
-<span class="sd">    :param ignore: Skip files whose path contains any of these strings (several after one -i, or -i repeated).</span>
-<span class="sd">    :param docsrc: Sphinx source directory for level 2 (default: &lt;project&gt;/docsrc).</span>
+<span class="sd">    :param ignore: Skip files whose path contains any of these strings (several after one -i, or -i repeated; default: [tool.epythet] ignore).</span>
+<span class="sd">    :param docsrc: Sphinx source directory for level 2 (default: [tool.epythet] docs_dir, else &lt;project&gt;/docsrc).</span>
 <span class="sd">    :param no_observe: Do not append findings to the ledger's observations file.</span>
 <span class="sd">    :param no_linters: Level 0 without ruff and pydoclint (coverage detectors only).</span>
 <span class="sd">    :param max_per_rule: How many findings to show per rule in the table.</span>
