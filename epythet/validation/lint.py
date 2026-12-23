@@ -186,6 +186,17 @@ def run_pydoclint(
     return list(_parse_pydoclint(output, project_dir)), []
 
 
+def _from_project(file: str, project_dir: Path) -> Path:
+    """``file`` relative to ``project_dir`` when it lies inside it."""
+    path = Path(file)
+    if path.is_absolute():
+        try:
+            return path.relative_to(project_dir)
+        except ValueError:
+            return path
+    return path
+
+
 def run_lint_level(
     package_dir: Path,
     *,
@@ -198,7 +209,7 @@ def run_lint_level(
     ``ignore`` is the ``--ignore`` list every other level applies at file
     discovery; the linters walk the package themselves, so their findings are
     filtered by the same predicate (:func:`~epythet.validation.docstrings.is_ignored`)
-    on the file's full path.
+    on the file's path from the project root.
     """
     from epythet.validation.docstrings import is_ignored
 
@@ -210,7 +221,7 @@ def run_lint_level(
         findings.extend(
             f
             for f in found
-            if not (f.file and is_ignored(project_dir / f.file, ignore))
+            if not (f.file and is_ignored(_from_project(f.file, project_dir), ignore))
         )
         notes.extend(noted)
     return findings, notes

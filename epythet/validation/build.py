@@ -50,6 +50,24 @@ DOCSTRING_LOC_RE = re.compile(
 FILE_LINE_RE = re.compile(r"^(?P<file>.*?)(?::(?P<line>\d+))?$")
 
 
+def _tool_settings(project_dir: Path) -> tuple[dict, str | None]:
+    """The ``[tool.epythet]`` keys a project sets, and why they could not be read
+    (``({}, reason)``): validation checks what the site build would use.
+    """
+    from configparser import Error as ConfigParserError
+
+    from epythet.config import ConfigError, _read_raw_config
+
+    try:
+        return _read_raw_config(Path(project_dir)), None
+    except ConfigError as e:
+        if "No pyproject.toml" in str(e):  # nothing configured: the defaults
+            return {}, None
+        return {}, str(e)
+    except (OSError, ValueError, ConfigParserError) as e:
+        return {}, f"{type(e).__name__}: {e}"
+
+
 @dataclass
 class BuildWarning:
     """One parsed line of the Sphinx warning stream."""
@@ -255,7 +273,7 @@ def _render_with_sphinx(
     if docsrc is None:
         return RenderResult(
             returncodes={b: NO_DOCSRC for b in builders},
-            log="no docsrc/conf.py to build",
+            log="no conf.py in the docs folder to build",
         )
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
@@ -299,7 +317,8 @@ def _render_with_sphinx(
 class SphinxBackend:
     """The default (and only shipped) backend: ``sphinx-build -b html -W``.
 
-    ``docsrc`` defaults to ``<project>/docsrc``, the directory epythet
+    ``docsrc`` defaults to the project's ``[tool.epythet] docs_dir``
+    (``<project>/docsrc`` unless configured), the directory epythet
     generates. ``outdir`` defaults to a temporary directory so validation
     never litters the repository.
     """
@@ -322,8 +341,17 @@ class SphinxBackend:
         return versions
 
     def resolve_docsrc(self, project_dir: Path) -> Path | None:
-        """The Sphinx source directory, or ``None`` when there is none to build."""
-        docsrc = Path(self.docsrc) if self.docsrc else Path(project_dir) / "docsrc"
+        """The Sphinx source directory, or ``None`` when there is none to build.
+
+        ``docsrc`` when given, else the project's ``[tool.epythet] docs_dir``
+        (``docsrc`` by default), the directory the site is built from.
+        """
+        if self.docsrc:
+            docsrc = Path(self.docsrc)
+        else:
+            settings, _ = _tool_settings(Path(project_dir))
+            docs_dir = settings.get("docs_dir") or "docsrc"
+            docsrc = Path(project_dir) / docs_dir
         return docsrc if (docsrc / "conf.py").exists() else None
 
     def build_warnings(self, project_dir: Path) -> BuildResult:
@@ -341,7 +369,7 @@ class SphinxBackend:
         docsrc = self.resolve_docsrc(project_dir)
         if docsrc is None:
             return BuildResult(
-                returncode=NO_DOCSRC, log="no docsrc/conf.py to build", command=command
+                returncode=NO_DOCSRC, log="no conf.py in the docs folder to build", command=command
             )
         with ExitStack() as stack:
             if self.outdir:
@@ -442,7 +470,7 @@ def run_build_level(
                 rule="NO_DOCSRC",
                 severity="warning",
                 level=BUILD_LEVEL,
-                message="no docsrc/conf.py to build; level 1 checked nothing (run epythet quickstart, or pass --docsrc)",
+                message="no conf.py in the docs folder (docs_dir, docsrc by default) to build; level 1 checked nothing (run epythet quickstart, or pass --docsrc)",
                 detector="build-warning",
                 tool=backend.name,
             )
