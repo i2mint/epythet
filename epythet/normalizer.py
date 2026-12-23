@@ -750,7 +750,7 @@ def _paragraph_continuation(lines, contexts, k: int) -> str:
 
 
 #: A line starting a Google-style ``Args:`` entry, which napoleon makes its own field.
-_ENTRY_START_RE = re.compile(r"^\s*[\w*]+(\s*\([^)]*\))?:(\s|$)")
+_ENTRY_START_RE = re.compile(r"^\s*\*{0,2}\w+(\s*\(.*\))?:(\s|$)")
 
 
 def _escape_stars_in_segment(segment: str, tail: str = "") -> str:

@@ -47,3 +47,13 @@ def test_an_indented_definition_is_not_a_continuation():
 def test_a_strong_run_on_the_next_line_closes_nothing():
     text = "Takes *args and\n**strong** text."
     assert _norm(text) == "Takes \\*args and\n**strong** text."
+
+
+def test_a_closer_before_a_colon_is_not_an_entry():
+    text = "A *wrapped\nemphasis*: done."
+    assert _norm(text) == text
+
+
+def test_an_entry_with_a_nested_type_is_an_entry():
+    text = "x: forwarded as *args\ny (Tuple(int)): files like data*"
+    assert _norm(text) == "x: forwarded as \\*args\ny (Tuple(int)): files like data*"
