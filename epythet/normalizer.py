@@ -714,24 +714,48 @@ def markdown_links_to_rst(lines: list[str]) -> list[str]:
 def escape_unmatched_stars(lines: list[str]) -> list[str]:
     """Escape ``*args`` and ``**kwargs`` in prose so they are not read as emphasis.
 
-    Only a star run that is never closed on the same line is escaped, so real
-    ``*emphasis*`` and ``**strong**`` are untouched.
+    Only a star run that is never closed, on its line or on the next line of the
+    same paragraph, is escaped, so real ``*emphasis*`` and ``**strong**`` (even
+    wrapped over two lines) are untouched.
 
     >>> normalize_text("Takes *args and **kwargs, *really*.", rules=[escape_unmatched_stars])
     'Takes \\\\*args and \\\\*\\\\*kwargs, *really*.'
+    >>> normalize_text("A *wrapped\\nemphasis*.", rules=[escape_unmatched_stars])
+    'A *wrapped\\nemphasis*.'
     """
     contexts = line_contexts(lines)
-    return [
-        _outside_literal_spans(line, _escape_stars_in_segment)
-        if ctx not in _CODE_CONTEXTS
-        else line
-        for line, ctx in zip(lines, contexts)
-    ]
+    out = []
+    for k, (line, ctx) in enumerate(zip(lines, contexts)):
+        if ctx in _CODE_CONTEXTS:
+            out.append(line)
+            continue
+        tail = _paragraph_continuation(lines, contexts, k)
+        out.append(_outside_literal_spans(line, _escape_stars_in_segment, tail=tail))
+    return out
 
 
-def _escape_stars_in_segment(segment: str) -> str:
+def _paragraph_continuation(lines, contexts, k: int) -> str:
+    """The next line of ``lines[k]``'s paragraph, without its literal spans, where
+    an emphasis opened on line ``k`` may close (``""`` when there is none)."""
+    if k + 1 >= len(lines) or contexts[k] not in _PROSE_LIKE:
+        return ""
+    line, nxt = lines[k], lines[k + 1]
+    if contexts[k + 1] not in _PROSE_LIKE or not nxt.strip() or _MARKER_RE.match(nxt):
+        return ""
+    if _ENTRY_START_RE.match(nxt):  # a new ``name:`` / ``name (type):`` entry
+        return ""
+    if contexts[k] == PROSE and indent_of(nxt) != indent_of(line):
+        return ""  # an indented line starts a definition, its own inline context
+    return _LITERAL_SPAN_RE.split(nxt, maxsplit=1)[0]
+
+
+#: A line starting a Google-style ``Args:`` entry, which napoleon makes its own field.
+_ENTRY_START_RE = re.compile(r"^\s*\*{0,2}\w+(\s*\(.*\))?:(\s|$)")
+
+
+def _escape_stars_in_segment(segment: str, tail: str = "") -> str:
     for delim in ("**", "*"):
-        segment = _escape_unclosed(segment, delim)
+        segment = _escape_unclosed(segment, delim, tail=tail)
     return segment
 
 
@@ -739,13 +763,16 @@ def _is_word_char(ch: str) -> bool:
     return ch.isalnum() or ch == "_"
 
 
-def _escape_unclosed(s: str, delim: str) -> str:
-    """Escape each ``delim`` that opens an emphasis nobody closes on this line.
+def _escape_unclosed(line: str, delim: str, *, tail: str = "") -> str:
+    """Escape each ``delim`` that opens an emphasis nobody closes on this line,
+    or in ``tail``, the next line of its paragraph.
 
     A second opener before any closer (``*args and *really*``) means the first
     one was never meant as markup, even though docutils would pair them.
     """
     n = len(delim)
+    end = len(line)
+    s = line + ("\n" + tail if tail else "")
 
     def opens_at(i: int) -> bool:
         return (
@@ -764,7 +791,7 @@ def _escape_unclosed(s: str, delim: str) -> str:
 
     out: list[str] = []
     i = 0
-    while i < len(s):
+    while i < end:
         if not opens_at(i):
             out.append(s[i])
             i += 1
@@ -775,7 +802,12 @@ def _escape_unclosed(s: str, delim: str) -> str:
                 j = -1
                 break
             j = s.find(delim, j + n)
-        if j != -1:
+        if j >= end and delim == "*" and "*" in (s[j - 1], s[j + 1 : j + 2]):
+            j = -1  # a star of a ``**`` run on the next line closes nothing
+        if j >= end:  # closed on the next line: the rest of this line is inside
+            out.append(s[i:end])
+            i = end
+        elif j != -1:
             out.append(s[i : j + n])
             i = j + n
         else:
@@ -935,13 +967,17 @@ def _split_embedded_newlines(lines: list[str]) -> list[str]:
     return out
 
 
-def _outside_literal_spans(line: str, transform: Callable[[str], str]) -> str:
-    """Apply ``transform`` to the parts of ``line`` that are not inside backticks."""
+def _outside_literal_spans(
+    line: str, transform: Callable[..., str], *, tail: str | None = None
+) -> str:
+    """Apply ``transform`` to the parts of ``line`` that are not inside backticks;
+    with ``tail``, the last part is transformed as ``transform(part, tail)``."""
     out: list[str] = []
     pos = 0
     for m in _LITERAL_SPAN_RE.finditer(line):
         out.append(transform(line[pos : m.start()]))
         out.append(m.group(0))
         pos = m.end()
-    out.append(transform(line[pos:]))
+    last = line[pos:]
+    out.append(transform(last, tail) if tail else transform(last))
     return "".join(out)
