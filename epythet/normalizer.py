@@ -739,10 +739,18 @@ def _paragraph_continuation(lines, contexts, k: int) -> str:
     an emphasis opened on line ``k`` may close (``""`` when there is none)."""
     if k + 1 >= len(lines) or contexts[k] not in _PROSE_LIKE:
         return ""
-    nxt = lines[k + 1]
+    line, nxt = lines[k], lines[k + 1]
     if contexts[k + 1] not in _PROSE_LIKE or not nxt.strip() or _MARKER_RE.match(nxt):
         return ""
+    if _ENTRY_START_RE.match(nxt):  # a new ``name:`` / ``name (type):`` entry
+        return ""
+    if contexts[k] == PROSE and indent_of(nxt) != indent_of(line):
+        return ""  # an indented line starts a definition, its own inline context
     return _LITERAL_SPAN_RE.split(nxt, maxsplit=1)[0]
+
+
+#: A line starting a Google-style ``Args:`` entry, which napoleon makes its own field.
+_ENTRY_START_RE = re.compile(r"^\s*[\w*]+(\s*\([^)]*\))?:(\s|$)")
 
 
 def _escape_stars_in_segment(segment: str, tail: str = "") -> str:
@@ -794,6 +802,8 @@ def _escape_unclosed(line: str, delim: str, *, tail: str = "") -> str:
                 j = -1
                 break
             j = s.find(delim, j + n)
+        if j >= end and delim == "*" and "*" in (s[j - 1], s[j + 1 : j + 2]):
+            j = -1  # a star of a ``**`` run on the next line closes nothing
         if j >= end:  # closed on the next line: the rest of this line is inside
             out.append(s[i:end])
             i = end
