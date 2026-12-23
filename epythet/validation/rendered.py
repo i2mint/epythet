@@ -542,7 +542,7 @@ def run_render_level(
                     rule="NO_DOCSRC",
                     severity="warning",
                     level=RENDER_LEVEL,
-                    message="no docsrc/conf.py to render; level 2 checked nothing (run epythet quickstart, or pass --docsrc)",
+                    message="no conf.py in the docs folder (docs_dir, docsrc by default) to render; level 2 checked nothing (run epythet quickstart, or pass --docsrc)",
                     detector="render",
                     tool=getattr(backend, "name", "backend"),
                 )

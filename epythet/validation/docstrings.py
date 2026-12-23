@@ -179,13 +179,17 @@ def is_ignored(path: Path | str, ignore: Iterable[str]) -> bool:
 def iter_python_files(
     package_dir: Path, *, ignore: Iterable[str] = ()
 ) -> Iterator[Path]:
-    """Every ``.py`` in the package tree, skipping caches, non-package dirs and ``ignore`` substrings."""
+    """Every ``.py`` in the package tree, skipping caches, non-package dirs and ``ignore`` substrings.
+
+    ``ignore`` is matched against the path from the package's parent
+    (``pkg/tests/test_x.py``), so the folders a project sits in never match.
+    """
     ignore = tuple(ignore)
     package_dir = Path(package_dir)
     for path in sorted(package_dir.rglob("*.py")):
         if "__pycache__" in path.parts or not _in_package(path, package_dir):
             continue
-        if is_ignored(path, ignore):
+        if is_ignored(path.relative_to(package_dir.parent), ignore):
             continue
         yield path
 

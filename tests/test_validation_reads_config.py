@@ -52,3 +52,22 @@ def test_the_configured_ignore_is_skipped(tmp_path, monkeypatch):
     assert not any("tests/" in f.file for f in skipped.findings)
     explicit = validate(configured, level=1, observe=False, linters=False, ignore=["nothing/"])
     assert any("tests/" in f.file for f in explicit.findings)  # explicit wins
+
+
+def test_an_unreadable_setup_cfg_does_not_crash_validate(tmp_path, monkeypatch):
+    monkeypatch.setenv("EPYTHET_DATA_DIR", str(tmp_path / "data"))
+    project = tmp_path / "cfgpkg"
+    (project / "cfgpkg").mkdir(parents=True)
+    (project / "setup.cfg").write_text("[metadata]\nname = cfgpkg\ndescription = 100% sure\n")
+    (project / "cfgpkg" / "__init__.py").write_text('"""The package."""\n')
+    (project / "cfgpkg" / "mod.py").write_text('def g():\n    """Do it.\n    :param y: glued\n    """\n')
+    report = validate(project, level=1, observe=False, linters=False)
+    assert report.findings
+
+
+def test_ignore_is_matched_inside_the_project_only(tmp_path, monkeypatch):
+    monkeypatch.setenv("EPYTHET_DATA_DIR", str(tmp_path / "data"))
+    project = _project(tmp_path / "tests" / "here", 'ignore = ["tests/"]')
+    report = validate(project, level=1, observe=False, linters=False)
+    assert report.objects_checked  # the folders above the project do not match
+    assert not any("cfgpkg/tests/" in f.file for f in report.findings)

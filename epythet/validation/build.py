@@ -54,11 +54,11 @@ def _tool_settings(project_dir: Path) -> dict:
     """The ``[tool.epythet]`` keys a project sets (``{}`` when it has no readable
     configuration): validation checks what the site build would use.
     """
-    from epythet.config import ConfigError, _read_raw_config
+    from epythet.config import _read_raw_config
 
     try:
         return _read_raw_config(Path(project_dir))
-    except (ConfigError, OSError, ValueError):
+    except Exception:  # an unreadable config is the config checks' business
         return {}
 
 
@@ -267,7 +267,7 @@ def _render_with_sphinx(
     if docsrc is None:
         return RenderResult(
             returncodes={b: NO_DOCSRC for b in builders},
-            log="no docsrc/conf.py to build",
+            log="no conf.py in the docs folder to build",
         )
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
@@ -311,7 +311,8 @@ def _render_with_sphinx(
 class SphinxBackend:
     """The default (and only shipped) backend: ``sphinx-build -b html -W``.
 
-    ``docsrc`` defaults to ``<project>/docsrc``, the directory epythet
+    ``docsrc`` defaults to the project's ``[tool.epythet] docs_dir``
+    (``<project>/docsrc`` unless configured), the directory epythet
     generates. ``outdir`` defaults to a temporary directory so validation
     never litters the repository.
     """
@@ -361,7 +362,7 @@ class SphinxBackend:
         docsrc = self.resolve_docsrc(project_dir)
         if docsrc is None:
             return BuildResult(
-                returncode=NO_DOCSRC, log="no docsrc/conf.py to build", command=command
+                returncode=NO_DOCSRC, log="no conf.py in the docs folder to build", command=command
             )
         with ExitStack() as stack:
             if self.outdir:
@@ -462,7 +463,7 @@ def run_build_level(
                 rule="NO_DOCSRC",
                 severity="warning",
                 level=BUILD_LEVEL,
-                message="no docsrc/conf.py to build; level 1 checked nothing (run epythet quickstart, or pass --docsrc)",
+                message="no conf.py in the docs folder (docs_dir, docsrc by default) to build; level 1 checked nothing (run epythet quickstart, or pass --docsrc)",
                 detector="build-warning",
                 tool=backend.name,
             )
