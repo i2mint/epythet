@@ -1,4 +1,4 @@
-> built 2026-12-23 16:55 UTC from e3890af (master) · epythet 0.2.31. Details: build_info.json
+> built 2026-12-23 17:18 UTC from 19a92e0 (master) · epythet 0.2.31. Details: build_info.json
 
 # index.html.md
 
@@ -6706,18 +6706,20 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 16:55 UTC** from commit e3890af on branch master, for **epythet 0.2.31** (from pyproject.toml).
+This documentation was built on **2026-12-23 17:18 UTC** from commit 19a92e0 on branch master, for **epythet 0.2.31** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.2.31) is behind the latest release on PyPI (0.2.32): `pip install epythet` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | e3890af0ba59f1d5522458a736641107430202bc |
+| Commit              | 19a92e0365bda2f0442574145ba8bf9750a6e42d |
 | Branch              | master                                   |
-| Tags at this commit | 0.2.31                                   |
+| Tags at this commit | none                                     |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/epythet        |
 
@@ -6726,9 +6728,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/epythet                                                                |
-| Run          | 51387073819                                                                   |
+| Run          | 51391751292                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | df274a101800b23d5164d543465e7ab2b05a4787 (in the history of the built commit) |
+| Event commit | 19a92e0365bda2f0442574145ba8bf9750a6e42d (in the history of the built commit) |
 
 ## Tools
 
@@ -6753,13 +6755,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.2.31, the same as the documented version.
+Latest release: 0.2.32, newer than the documented version (0.2.31).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/epythet && cd epythet
-git checkout e3890af0ba59f1d5522458a736641107430202bc
+git checkout 19a92e0365bda2f0442574145ba8bf9750a6e42d
 pip install "epythet==0.2.31"
 epythet quickstart . --ignore tests/ scrap/ examples/ ledger/
 ```
