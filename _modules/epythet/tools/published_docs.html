@@ -757,6 +757,28 @@
 
 
 
+<span class="c1">#: What GitHub answers a POST to ``/pages`` with when Pages already exist.</span>
+<span class="n">_PAGES_EXIST_STATUSES</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="mi">409</span><span class="p">,</span> <span class="mi">422</span><span class="p">})</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_http_status</span><span class="p">(</span><span class="n">error</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The HTTP status of a failed GitHub call from either backend, or None.</span>
+
+<span class="sd">    &gt;&gt;&gt; _http_status(subprocess.CalledProcessError(1, "gh", "", "gh: Conflict (HTTP 409)"))</span>
+<span class="sd">    409</span>
+<span class="sd">    &gt;&gt;&gt; _http_status(subprocess.CalledProcessError(1, "gh", '{"status":"422"}', ""))</span>
+<span class="sd">    422</span>
+<span class="sd">    &gt;&gt;&gt; _http_status(subprocess.CalledProcessError(1, "gh", "", "boom")) is None</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="s2">"response"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">response</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">status_code</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">getattr</span><span class="p">(</span><span class="n">error</span><span class="p">,</span><span class="w"> </span><span class="s1">'stderr'</span><span class="p">,</span><span class="w"> </span><span class="s1">''</span><span class="p">)</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">''</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="nb">getattr</span><span class="p">(</span><span class="n">error</span><span class="p">,</span><span class="w"> </span><span class="s1">'stdout'</span><span class="p">,</span><span class="w"> </span><span class="s1">''</span><span class="p">)</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">''</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\(HTTP (\d</span><span class="si">{3}</span><span class="s1">)\)|"status":\s*"(\d</span><span class="si">{3}</span><span class="s1">)"'</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="ow">or</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span> <span class="k">if</span> <span class="n">match</span> <span class="k">else</span> <span class="kc">None</span>
+
+
 <div class="viewcode-block" id="enable_pages">
 <a class="viewcode-back" href="../../../_autosummary/epythet.tools.published_docs.html#epythet.tools.published_docs.enable_pages">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">enable_pages</span><span class="p">(</span>
@@ -771,19 +793,31 @@
 <span class="sd">    ``configure_github_pages`` (which requires ``requests`` and a token), this</span>
 <span class="sd">    function works out of the box if you have ``gh`` installed and authenticated.</span>
 
-<span class="sd">    Returns the API response dict on success, or None on failure.</span>
+<span class="sd">    Returns the API response dict on success, or None when GitHub answers 404 to</span>
+<span class="sd">    both calls; any other failure raises (409 and 422, "already exists", go on to</span>
+<span class="sd">    the update, and raise if that finds nothing).</span>
 
 <span class="sd">    &gt;&gt;&gt; enable_pages('thorwhalen/denote')  # doctest: +SKIP</span>
 <span class="sd">    """</span>
     <span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"source"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"branch"</span><span class="p">:</span> <span class="n">branch</span><span class="p">,</span> <span class="s2">"path"</span><span class="p">:</span> <span class="n">path</span><span class="p">}}</span>
 
-    <span class="c1"># Try POST first (create), fall back to PUT (update)</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="n">_github_api_request</span><span class="p">(</span><span class="sa">f</span><span class="s2">"repos/</span><span class="si">{</span><span class="n">repo_stub</span><span class="si">}</span><span class="s2">/pages"</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"POST"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">)</span>
+    <span class="c1"># Try POST first (create), fall back to PUT (update), as the publish action does</span>
+    <span class="n">post_error</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">_github_api_request</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"repos/</span><span class="si">{</span><span class="n">repo_stub</span><span class="si">}</span><span class="s2">/pages"</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"POST"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span>
+        <span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="n">subprocess</span><span class="o">.</span><span class="n">CalledProcessError</span><span class="p">,</span> <span class="n">requests</span><span class="o">.</span><span class="n">HTTPError</span><span class="p">)</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">_http_status</span><span class="p">(</span><span class="n">error</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_PAGES_EXIST_STATUSES</span><span class="p">:</span>
+            <span class="k">raise</span>
+        <span class="n">post_error</span><span class="p">,</span> <span class="n">result</span> <span class="o">=</span> <span class="n">error</span><span class="p">,</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="c1"># Pages might already exist but misconfigured -- try PUT to update</span>
         <span class="n">result</span> <span class="o">=</span> <span class="n">_github_api_request</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"repos/</span><span class="si">{</span><span class="n">repo_stub</span><span class="si">}</span><span class="s2">/pages"</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"PUT"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span>
         <span class="p">)</span>
+        <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">post_error</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">post_error</span>  <span class="c1"># e.g. a 422 that was a real validation error</span>
     <span class="k">return</span> <span class="n">result</span></div>
 
 
@@ -1105,7 +1139,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=de89189a"></script>
+</div><script src="../../../_static/documentation_options.js?v=d5be9dbb"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

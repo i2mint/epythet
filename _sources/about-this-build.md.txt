@@ -5,19 +5,19 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-23 15:13 UTC** from commit <a href="https://github.com/i2mint/epythet/commit/8ac34765940af124c90756dd27bd2d33c1c28528"><code>8ac3476</code></a> on branch <code>master</code>, for **epythet 0.2.26** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-23 15:19 UTC** from commit <a href="https://github.com/i2mint/epythet/commit/1388b01665c2c74e1951e6b5a21d50ad9ee8c2bd"><code>1388b01</code></a> on branch <code>master</code>, for **epythet 0.2.28** (from <code>pyproject.toml</code>).
 
 :::{warning}
 The documentation and the package may be misaligned:
 
-- The documented version (0.2.26) is behind the latest release on PyPI (0.2.27): `pip install epythet` gives newer code than these docs describe.
+- The documented version (0.2.28) is ahead of the latest release on PyPI (0.2.27): these docs describe unreleased code.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/i2mint/epythet/commit/8ac34765940af124c90756dd27bd2d33c1c28528"><code>8ac34765940af124c90756dd27bd2d33c1c28528</code></a> |
+| Commit | <a href="https://github.com/i2mint/epythet/commit/1388b01665c2c74e1951e6b5a21d50ad9ee8c2bd"><code>1388b01665c2c74e1951e6b5a21d50ad9ee8c2bd</code></a> |
 | Branch | <code>master</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -28,15 +28,15 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>i2mint/epythet</code> |
-| Run | <a href="https://github.com/i2mint/epythet/actions/runs/51364800170">51364800170</a> |
+| Run | <a href="https://github.com/i2mint/epythet/actions/runs/51366198922">51366198922</a> |
 | Ref | <code>refs/heads/master</code> |
-| Event commit | <code>8ac34765940af124c90756dd27bd2d33c1c28528</code> (in the history of the built commit) |
+| Event commit | <code>0e1715e6b791cad5d725082eb4f28a6a9b70328f</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.26 |
+| epythet | 0.2.28 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -55,14 +55,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/epythet/0.2.27/">0.2.27</a>, newer than the documented version (0.2.26).
+Latest release: <a href="https://pypi.org/project/epythet/0.2.27/">0.2.27</a>, older than the documented version (0.2.28).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/epythet && cd epythet
-git checkout 8ac34765940af124c90756dd27bd2d33c1c28528
-pip install "epythet==0.2.26"
+git checkout 1388b01665c2c74e1951e6b5a21d50ad9ee8c2bd
+pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/ ledger/
 ```
 
