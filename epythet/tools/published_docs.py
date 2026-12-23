@@ -490,7 +490,9 @@ def enable_pages(
     ``configure_github_pages`` (which requires ``requests`` and a token), this
     function works out of the box if you have ``gh`` installed and authenticated.
 
-    Returns the API response dict on success, or None on failure.
+    Returns the API response dict on success, or None when GitHub answers 404 to
+    both calls; any other failure raises (409 and 422, "already exists", go on to
+    the update, and raise if that finds nothing).
 
     >>> enable_pages('thorwhalen/denote')  # doctest: +SKIP
     """

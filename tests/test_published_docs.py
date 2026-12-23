@@ -107,3 +107,13 @@ def test_enable_pages_keeps_the_post_error_when_the_update_finds_nothing(token_a
         enable_pages("o/r")
     assert excinfo.value.response.status_code == 422
     assert calls == ["POST", "PUT"]
+
+
+def test_enable_pages_keeps_the_post_error_with_gh(gh_api):
+    calls, answers = gh_api
+    answers["POST"] = (1, "", "gh: Validation Failed (HTTP 422)\n")
+    answers["PUT"] = (1, "", "gh: Not Found (HTTP 404)\n")
+    with pytest.raises(subprocess.CalledProcessError) as excinfo:
+        enable_pages("o/r")
+    assert "422" in excinfo.value.stderr
+    assert calls == ["POST", "PUT"]
