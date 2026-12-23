@@ -190,6 +190,12 @@ def test_autosummary_exclude_matches_whole_module_parts():
         assert not excluded(page), page
 
 
-def test_autosummary_exclude_takes_ignore_entries_as_names_not_globs():
-    s = sphinx_settings(_cfg(ignore=["test_*", "a[b"]))
-    assert not any("test_" in p or "a[b" in p for p in s["exclude_patterns"])
+def test_autosummary_exclude_keeps_other_entries_as_substring_globs():
+    from sphinx.util.matching import Matcher
+
+    excluded = Matcher(
+        sphinx_settings(_cfg(ignore=["test_*", "_private"]))["exclude_patterns"]
+    )
+    assert excluded("_autosummary/proj.test_foo.rst")
+    assert excluded("_autosummary/proj.sub._private_bits.rst")
+    assert not excluded("_autosummary/proj.core.rst")

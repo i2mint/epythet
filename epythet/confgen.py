@@ -179,24 +179,28 @@ def _api_generator_settings(config: DocsConfig) -> dict[str, Any]:
 def _autosummary_exclude_patterns(ignore) -> list[str]:
     """Sphinx ``exclude_patterns`` leaving out the autosummary pages of ignored modules.
 
-    Each ignore entry is a whole dotted part of the module name, as in the
-    ``module.rst`` template (:func:`epythet.scaffold.render_autosummary_module_template`):
-    ``tests/`` leaves out ``pkg.tests`` and ``pkg.tests.x``, never ``pkg.contests``.
-    The patterns are matched against source file names, which end in a source
-    suffix (``.rst``). An entry is a literal name, as in the template, not a glob
-    (unlike ``autoapi_ignore``); one with a glob character names no module, so it
-    gives no pattern.
+    A directory entry (ending in ``/``) is a whole dotted part of the module name,
+    as in the ``module.rst`` template
+    (:func:`epythet.scaffold.render_autosummary_module_template`): ``tests/`` leaves
+    out ``pkg.tests`` and ``pkg.tests.x``, never ``pkg.contests``, and ``scrap/``
+    never ``scraped``. Any other entry keeps matching anywhere in the page name, as
+    a glob, like ``autoapi_ignore``. The patterns are matched against source file
+    names, which end in a source suffix (``.rst``).
 
-    >>> _autosummary_exclude_patterns(["tests/", "a/b", "test_*"])
-    ['_autosummary/tests.*', '_autosummary/*.tests.*', '_autosummary/a.b.*', '_autosummary/*.a.b.*']
+    >>> _autosummary_exclude_patterns(["tests/", "a/b/", "__main__", "test_*"])  # doctest: +NORMALIZE_WHITESPACE
+    ['_autosummary/tests.*', '_autosummary/*.tests.*', '_autosummary/a.b.*',
+     '_autosummary/*.a.b.*', '_autosummary/*__main__*', '_autosummary/*test_**']
     """
-    parts = (pattern.strip("/").replace("/", ".") for pattern in ignore)
-    return [
-        pattern
-        for part in parts
-        if part and not set(part) & set("*?[")
-        for pattern in (f"_autosummary/{part}.*", f"_autosummary/*.{part}.*")
-    ]
+
+    def patterns(entry):
+        part = entry.strip("/").replace("/", ".")
+        if not part:
+            return ()
+        if entry.endswith("/") and not set(part) & set("*?["):
+            return (f"_autosummary/{part}.*", f"_autosummary/*.{part}.*")
+        return (f"_autosummary/*{part}*",)
+
+    return [pattern for entry in ignore for pattern in patterns(entry)]
 
 
 def api_toctree_entry(config: DocsConfig) -> str:
