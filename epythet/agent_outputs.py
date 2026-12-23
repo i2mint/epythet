@@ -21,6 +21,8 @@ The ``aggregates`` seam is the ``aggregates`` key of the configuration:
 from __future__ import annotations
 
 import shutil
+import tempfile
+from importlib.util import find_spec
 from pathlib import Path
 
 #: File the Markdown build writes when ``llms_txt_full_build`` is on.
@@ -104,8 +106,9 @@ def write_aggregates(
 
     The ``.md`` aggregate is the Markdown build's ``llms-full.txt`` renamed, and
     ``llms.txt`` is rewritten to point at it. The ``.pdf`` aggregate is rendered
-    from the ``.md`` one by :func:`markdown_to_pdf`, which needs an optional
-    renderer; when none is installed the PDF is skipped with a notice.
+    from the same text by :func:`markdown_to_pdf` (with or without the ``.md``
+    one), which needs an optional renderer; when none is installed the PDF is
+    skipped with a notice.
     """
     html_dir = Path(html_dir)
     written: dict[str, Path] = {}
@@ -115,11 +118,23 @@ def write_aggregates(
         shutil.move(str(full), str(md_target))
         _point_llms_txt_at(html_dir / "llms.txt", LLMS_FULL_TXT, md_target.name)
         written["md"] = md_target
-    if "pdf" in aggregates and md_target.is_file():
-        pdf = markdown_to_pdf(md_target, html_dir / f"{package_name}.pdf")
+    if "pdf" in aggregates and (md_target.is_file() or full.is_file()):
+        pdf_target = html_dir / f"{package_name}.pdf"
+        if md_target.is_file():
+            pdf = markdown_to_pdf(md_target, pdf_target)
+        else:  # no .md twin asked for: render from a copy named like it (the title)
+            with tempfile.TemporaryDirectory() as tmp:
+                source = Path(tmp) / md_target.name
+                shutil.copyfile(full, source)
+                pdf = markdown_to_pdf(source, pdf_target)
         if pdf is not None:
             written["pdf"] = pdf
     return written
+
+
+def _has_pdf_renderer() -> bool:
+    """Whether a renderer :func:`markdown_to_pdf` can use is installed."""
+    return any(find_spec(name) is not None for name in ("playwright", "weasyprint"))
 
 
 def markdown_to_pdf(md_path: Path, pdf_path: Path) -> Path | None:
