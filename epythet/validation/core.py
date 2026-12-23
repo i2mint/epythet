@@ -91,6 +91,20 @@ def _project_metadata(project_dir: Path) -> tuple[str | None, str | None]:
     return None, None
 
 
+def _ignore_for(project_dir: Path, ignore: Iterable[str]) -> tuple[str, ...]:
+    """What validation skips: ``ignore`` when given, else the project's
+    ``[tool.epythet] ignore``; ``ignore_extra`` is added either way, as the site
+    build does.
+    """
+    from epythet.config import split_ignore
+    from epythet.validation.build import _tool_settings
+
+    settings = _tool_settings(project_dir)
+    chosen = split_ignore(ignore) or split_ignore(settings.get("ignore", ()))
+    extra = split_ignore(settings.get("ignore_extra", ()))
+    return tuple(dict.fromkeys((*chosen, *extra)))
+
+
 def _find_project_dir(start: Path) -> Path:
     for candidate in (start, *start.parents):
         if any((candidate / marker).exists() for marker in PROJECT_MARKERS):
@@ -254,7 +268,7 @@ def validate(
         docutils_version=versions.get("docutils"),
         ledger_sources=[str(p) for p in catalog.sources],
     )
-    ignore = tuple(ignore)
+    ignore = _ignore_for(resolved.project_dir, ignore)
     findings: list[Finding] = []
 
     if 0 in levels:

@@ -50,6 +50,18 @@ DOCSTRING_LOC_RE = re.compile(
 FILE_LINE_RE = re.compile(r"^(?P<file>.*?)(?::(?P<line>\d+))?$")
 
 
+def _tool_settings(project_dir: Path) -> dict:
+    """The ``[tool.epythet]`` keys a project sets (``{}`` when it has no readable
+    configuration): validation checks what the site build would use.
+    """
+    from epythet.config import ConfigError, _read_raw_config
+
+    try:
+        return _read_raw_config(Path(project_dir))
+    except (ConfigError, OSError, ValueError):
+        return {}
+
+
 @dataclass
 class BuildWarning:
     """One parsed line of the Sphinx warning stream."""
@@ -322,8 +334,16 @@ class SphinxBackend:
         return versions
 
     def resolve_docsrc(self, project_dir: Path) -> Path | None:
-        """The Sphinx source directory, or ``None`` when there is none to build."""
-        docsrc = Path(self.docsrc) if self.docsrc else Path(project_dir) / "docsrc"
+        """The Sphinx source directory, or ``None`` when there is none to build.
+
+        ``docsrc`` when given, else the project's ``[tool.epythet] docs_dir``
+        (``docsrc`` by default), the directory the site is built from.
+        """
+        if self.docsrc:
+            docsrc = Path(self.docsrc)
+        else:
+            docs_dir = _tool_settings(Path(project_dir)).get("docs_dir") or "docsrc"
+            docsrc = Path(project_dir) / docs_dir
         return docsrc if (docsrc / "conf.py").exists() else None
 
     def build_warnings(self, project_dir: Path) -> BuildResult:
