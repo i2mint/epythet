@@ -57,13 +57,20 @@ def test_enable_pages_updates_existing_pages_with_token(token_api, status):
     assert calls == ["POST", "PUT"]
 
 
-def test_enable_pages_updates_existing_pages_with_gh(gh_api):
+@pytest.mark.parametrize(
+    "stdout, stderr",
+    [
+        (
+            '{"message":"GitHub Pages is already enabled.","status":"409"}',
+            "gh: GitHub Pages is already enabled. (HTTP 409)\n",
+        ),
+        ("", "gh: Validation Failed (HTTP 422)\n"),
+        ('{"message":"exists","status":"409"}', ""),
+    ],
+)
+def test_enable_pages_updates_existing_pages_with_gh(gh_api, stdout, stderr):
     calls, answers = gh_api
-    answers["POST"] = (
-        1,
-        '{"message":"GitHub Pages is already enabled.","status":"409"}',
-        "gh: GitHub Pages is already enabled. (HTTP 409)\n",
-    )
+    answers["POST"] = (1, stdout, stderr)
     answers["PUT"] = (0, "", "")
     assert enable_pages("o/r") == {}
     assert calls == ["POST", "PUT"]
@@ -90,3 +97,13 @@ def test_enable_pages_other_gh_errors_still_raise(gh_api):
     with pytest.raises(subprocess.CalledProcessError):
         enable_pages("o/r")
     assert calls == ["POST"]
+
+
+def test_enable_pages_keeps_the_post_error_when_the_update_finds_nothing(token_api):
+    calls, answers = token_api
+    answers["POST"] = _response(422, b'{"message": "branch gh-pages not found"}')
+    answers["PUT"] = _response(404, b'{"message": "Not Found"}')
+    with pytest.raises(requests.HTTPError) as excinfo:
+        enable_pages("o/r")
+    assert excinfo.value.response.status_code == 422
+    assert calls == ["POST", "PUT"]

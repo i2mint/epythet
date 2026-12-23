@@ -497,6 +497,7 @@ def enable_pages(
     data = {"source": {"branch": branch, "path": path}}
 
     # Try POST first (create), fall back to PUT (update), as the publish action does
+    post_error = None
     try:
         result = _github_api_request(
             f"repos/{repo_stub}/pages", method="POST", data=data
@@ -504,12 +505,14 @@ def enable_pages(
     except (subprocess.CalledProcessError, requests.HTTPError) as error:
         if _http_status(error) not in _PAGES_EXIST_STATUSES:
             raise
-        result = None
+        post_error, result = error, None
     if result is None:
         # Pages might already exist but misconfigured -- try PUT to update
         result = _github_api_request(
             f"repos/{repo_stub}/pages", method="PUT", data=data
         )
+        if result is None and post_error is not None:
+            raise post_error  # e.g. a 422 that was a real validation error
     return result
 
 
