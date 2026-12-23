@@ -1,0 +1,92 @@
+"""GitHub Pages helpers, with the GitHub API faked (no network, no real repo)."""
+
+import subprocess
+
+import pytest
+import requests
+
+from epythet.tools import published_docs
+from epythet.tools.published_docs import enable_pages
+
+
+def _response(status, body=b""):
+    resp = requests.Response()
+    resp.status_code = status
+    resp._content = body
+    resp.url = "https://api.github.com/repos/o/r/pages"
+    return resp
+
+
+@pytest.fixture
+def token_api(monkeypatch):
+    """Fake ``requests.request`` for the GITHUB_TOKEN path; returns the call log."""
+    monkeypatch.setenv("GITHUB_TOKEN", "fake")
+    calls, answers = [], {}
+
+    def request(method, url, **kwargs):
+        calls.append(method)
+        return answers[method]
+
+    monkeypatch.setattr(requests, "request", request)
+    return calls, answers
+
+
+@pytest.fixture
+def gh_api(monkeypatch):
+    """Fake the ``gh`` CLI path; returns the call log."""
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    monkeypatch.setattr(published_docs, "_ensure_gh", lambda: None)
+    calls, answers = [], {}
+
+    def run(cmd, **kwargs):
+        method = cmd[cmd.index("-X") + 1]
+        calls.append(method)
+        returncode, stdout, stderr = answers[method]
+        return subprocess.CompletedProcess(cmd, returncode, stdout, stderr)
+
+    monkeypatch.setattr(published_docs.subprocess, "run", run)
+    return calls, answers
+
+
+@pytest.mark.parametrize("status", [409, 422])
+def test_enable_pages_updates_existing_pages_with_token(token_api, status):
+    calls, answers = token_api
+    answers["POST"] = _response(status, b'{"message": "exists"}')
+    answers["PUT"] = _response(204)
+    assert enable_pages("o/r") == {}
+    assert calls == ["POST", "PUT"]
+
+
+def test_enable_pages_updates_existing_pages_with_gh(gh_api):
+    calls, answers = gh_api
+    answers["POST"] = (
+        1,
+        '{"message":"GitHub Pages is already enabled.","status":"409"}',
+        "gh: GitHub Pages is already enabled. (HTTP 409)\n",
+    )
+    answers["PUT"] = (0, "", "")
+    assert enable_pages("o/r") == {}
+    assert calls == ["POST", "PUT"]
+
+
+def test_enable_pages_creates_without_update(token_api):
+    calls, answers = token_api
+    answers["POST"] = _response(201, b'{"url": "u"}')
+    assert enable_pages("o/r") == {"url": "u"}
+    assert calls == ["POST"]
+
+
+def test_enable_pages_other_errors_still_raise(token_api):
+    calls, answers = token_api
+    answers["POST"] = _response(403, b'{"message": "forbidden"}')
+    with pytest.raises(requests.HTTPError):
+        enable_pages("o/r")
+    assert calls == ["POST"]
+
+
+def test_enable_pages_other_gh_errors_still_raise(gh_api):
+    calls, answers = gh_api
+    answers["POST"] = (1, "", "gh: Forbidden (HTTP 403)\n")
+    with pytest.raises(subprocess.CalledProcessError):
+        enable_pages("o/r")
+    assert calls == ["POST"]
