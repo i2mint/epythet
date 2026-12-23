@@ -154,8 +154,10 @@ def markdown_to_pdf(md_path: Path, pdf_path: Path) -> Path | None:
         except ImportError:
             continue
         except Exception as error:  # installed but cannot run
-            print(f"{renderer.__name__.removeprefix('_pdf_via_')} could not render "
-                  f"{pdf_path.name}: {error}")
+            print(
+                f"{renderer.__name__.removeprefix('_pdf_via_')} could not render "
+                f"{pdf_path.name}: {error}"
+            )
             continue
     print(
         f"Skipping {pdf_path.name}: no PDF renderer installed. "
