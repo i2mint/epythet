@@ -12,7 +12,7 @@ keywords = ["documentation", "sphinx", "github-pages", "llms.txt", "publishing"]
 authors = [{ email = "andie.phan@analog.com" }]
 dependencies = [
     "sphinx>=9,<10",
-    "myst-parser>=5.1,<6",
+    "myst-parser>=5.1,<5.2",  # 5.2 renders a link to a missing local file differently (tests pin 5.1)
     "sphinx-autoapi>=3.8,<4",
     "sphinx-autodoc-typehints>=3",
     "sphinx-copybutton>=0.5",
