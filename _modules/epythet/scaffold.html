@@ -313,7 +313,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">epythet</span><span class="w"> </span><span class="kn">import</span> <span class="n">templates</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">epythet</span><span class="w"> </span><span class="kn">import</span> <span class="n">agent_outputs</span><span class="p">,</span> <span class="n">templates</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">epythet.confgen</span><span class="w"> </span><span class="kn">import</span> <span class="n">api_toctree_entry</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">epythet.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigError</span><span class="p">,</span> <span class="n">DocsConfig</span><span class="p">,</span> <span class="n">load_config</span>
 
@@ -499,15 +499,24 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">render_aggregates_block</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">DocsConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The landing-page line linking the ``&lt;package&gt;.md`` / ``.pdf`` twins ('' when off)."""</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">agent_outputs</span> <span class="ow">and</span> <span class="n">config</span><span class="o">.</span><span class="n">aggregates</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The landing-page line linking the ``&lt;package&gt;.md`` / ``.pdf`` twins ('' when off).</span>
+
+<span class="sd">    The PDF is linked only when a renderer is installed, since without one the</span>
+<span class="sd">    build skips it.</span>
+<span class="sd">    """</span>
+    <span class="n">kinds</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">kind</span>
+        <span class="k">for</span> <span class="n">kind</span> <span class="ow">in</span> <span class="n">config</span><span class="o">.</span><span class="n">aggregates</span>
+        <span class="k">if</span> <span class="n">kind</span> <span class="o">!=</span> <span class="s2">"pdf"</span> <span class="ow">or</span> <span class="n">agent_outputs</span><span class="o">.</span><span class="n">_has_pdf_renderer</span><span class="p">()</span>
+    <span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">agent_outputs</span> <span class="ow">and</span> <span class="n">kinds</span><span class="p">):</span>
         <span class="k">return</span> <span class="s2">""</span>
     <span class="n">links</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
         <span class="n">templates</span><span class="o">.</span><span class="n">aggregate_link</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
             <span class="n">filename</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">config</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
             <span class="n">description</span><span class="o">=</span><span class="n">templates</span><span class="o">.</span><span class="n">AGGREGATE_DESCRIPTIONS</span><span class="p">[</span><span class="n">kind</span><span class="p">],</span>
         <span class="p">)</span>
-        <span class="k">for</span> <span class="n">kind</span> <span class="ow">in</span> <span class="n">config</span><span class="o">.</span><span class="n">aggregates</span>
+        <span class="k">for</span> <span class="n">kind</span> <span class="ow">in</span> <span class="n">kinds</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">templates</span><span class="o">.</span><span class="n">aggregates_block</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">links</span><span class="o">=</span><span class="n">links</span><span class="p">)</span>
 
@@ -727,7 +736,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=7cfee9dd"></script>
+</div><script src="../../_static/documentation_options.js?v=92d2dd33"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

@@ -394,7 +394,9 @@ Returns the number of files changed.</p>
 <span class="sig-prename descclassname"><span class="pre">epythet.agent_outputs.</span></span><span class="sig-name descname"><span class="pre">markdown_to_pdf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">md_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pdf_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/epythet/agent_outputs.html#markdown_to_pdf"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#epythet.agent_outputs.markdown_to_pdf" title="Link to this definition">¶</a></dt>
 <dd><p>Render a Markdown file to PDF, without LaTeX.</p>
 <p>Tries, in order: Playwright (Chromium print-to-PDF, best fidelity) and
-WeasyPrint. Returns <code class="docutils literal notranslate"><span class="pre">None</span></code>, with a printed notice, when neither is installed.</p>
+WeasyPrint. Returns <code class="docutils literal notranslate"><span class="pre">None</span></code>, with a printed notice, when neither is installed
+or neither can run (Playwright without its browser, WeasyPrint without its
+system libraries): a missing PDF does not fail the build.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
@@ -441,8 +443,9 @@ whenever a module is named <code class="docutils literal notranslate"><span clas
 </dl>
 <p>The <code class="docutils literal notranslate"><span class="pre">.md</span></code> aggregate is the Markdown build’s <code class="docutils literal notranslate"><span class="pre">llms-full.txt</span></code> renamed, and
 <code class="docutils literal notranslate"><span class="pre">llms.txt</span></code> is rewritten to point at it. The <code class="docutils literal notranslate"><span class="pre">.pdf</span></code> aggregate is rendered
-from the <code class="docutils literal notranslate"><span class="pre">.md</span></code> one by <a class="reference internal" href="#epythet.agent_outputs.markdown_to_pdf" title="epythet.agent_outputs.markdown_to_pdf"><code class="xref py py-func docutils literal notranslate"><span class="pre">markdown_to_pdf()</span></code></a>, which needs an optional
-renderer; when none is installed the PDF is skipped with a notice.</p>
+from the same text by <a class="reference internal" href="#epythet.agent_outputs.markdown_to_pdf" title="epythet.agent_outputs.markdown_to_pdf"><code class="xref py py-func docutils literal notranslate"><span class="pre">markdown_to_pdf()</span></code></a> (with or without the <code class="docutils literal notranslate"><span class="pre">.md</span></code>
+one), which needs an optional renderer; when none is installed the PDF is
+skipped with a notice.</p>
 </dd></dl>
 
 </section>
@@ -517,7 +520,7 @@ renderer; when none is installed the PDF is skipped with a notice.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=7cfee9dd"></script>
+</div><script src="../_static/documentation_options.js?v=92d2dd33"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

@@ -307,6 +307,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">importlib.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_spec</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="c1">#: File the Markdown build writes when ``llms_txt_full_build`` is on.</span>
@@ -404,8 +406,9 @@
 
 <span class="sd">    The ``.md`` aggregate is the Markdown build's ``llms-full.txt`` renamed, and</span>
 <span class="sd">    ``llms.txt`` is rewritten to point at it. The ``.pdf`` aggregate is rendered</span>
-<span class="sd">    from the ``.md`` one by :func:`markdown_to_pdf`, which needs an optional</span>
-<span class="sd">    renderer; when none is installed the PDF is skipped with a notice.</span>
+<span class="sd">    from the same text by :func:`markdown_to_pdf` (with or without the ``.md``</span>
+<span class="sd">    one), which needs an optional renderer; when none is installed the PDF is</span>
+<span class="sd">    skipped with a notice.</span>
 <span class="sd">    """</span>
     <span class="n">html_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">html_dir</span><span class="p">)</span>
     <span class="n">written</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
@@ -415,12 +418,25 @@
         <span class="n">shutil</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">full</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">md_target</span><span class="p">))</span>
         <span class="n">_point_llms_txt_at</span><span class="p">(</span><span class="n">html_dir</span> <span class="o">/</span> <span class="s2">"llms.txt"</span><span class="p">,</span> <span class="n">LLMS_FULL_TXT</span><span class="p">,</span> <span class="n">md_target</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
         <span class="n">written</span><span class="p">[</span><span class="s2">"md"</span><span class="p">]</span> <span class="o">=</span> <span class="n">md_target</span>
-    <span class="k">if</span> <span class="s2">"pdf"</span> <span class="ow">in</span> <span class="n">aggregates</span> <span class="ow">and</span> <span class="n">md_target</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
-        <span class="n">pdf</span> <span class="o">=</span> <span class="n">markdown_to_pdf</span><span class="p">(</span><span class="n">md_target</span><span class="p">,</span> <span class="n">html_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">package_name</span><span class="si">}</span><span class="s2">.pdf"</span><span class="p">)</span>
+    <span class="n">source_md</span> <span class="o">=</span> <span class="s2">"md"</span> <span class="ow">in</span> <span class="n">written</span>  <span class="c1"># else an .md left by an earlier build may be stale</span>
+    <span class="k">if</span> <span class="s2">"pdf"</span> <span class="ow">in</span> <span class="n">aggregates</span> <span class="ow">and</span> <span class="p">(</span><span class="n">source_md</span> <span class="ow">or</span> <span class="n">full</span><span class="o">.</span><span class="n">is_file</span><span class="p">()):</span>
+        <span class="n">pdf_target</span> <span class="o">=</span> <span class="n">html_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">package_name</span><span class="si">}</span><span class="s2">.pdf"</span>
+        <span class="k">if</span> <span class="n">source_md</span><span class="p">:</span>
+            <span class="n">pdf</span> <span class="o">=</span> <span class="n">markdown_to_pdf</span><span class="p">(</span><span class="n">md_target</span><span class="p">,</span> <span class="n">pdf_target</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>  <span class="c1"># no .md twin asked for: render from a copy named like it (the title)</span>
+            <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmp</span><span class="p">:</span>
+                <span class="n">source</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span> <span class="o">/</span> <span class="n">md_target</span><span class="o">.</span><span class="n">name</span>
+                <span class="n">shutil</span><span class="o">.</span><span class="n">copyfile</span><span class="p">(</span><span class="n">full</span><span class="p">,</span> <span class="n">source</span><span class="p">)</span>
+                <span class="n">pdf</span> <span class="o">=</span> <span class="n">markdown_to_pdf</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">pdf_target</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">pdf</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">written</span><span class="p">[</span><span class="s2">"pdf"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pdf</span>
     <span class="k">return</span> <span class="n">written</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_has_pdf_renderer</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether a renderer :func:`markdown_to_pdf` can use is installed."""</span>
+    <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="n">find_spec</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"playwright"</span><span class="p">,</span> <span class="s2">"weasyprint"</span><span class="p">))</span>
 
 
 <div class="viewcode-block" id="markdown_to_pdf">
@@ -429,7 +445,9 @@
 <span class="w">    </span><span class="sd">"""Render a Markdown file to PDF, without LaTeX.</span>
 
 <span class="sd">    Tries, in order: Playwright (Chromium print-to-PDF, best fidelity) and</span>
-<span class="sd">    WeasyPrint. Returns ``None``, with a printed notice, when neither is installed.</span>
+<span class="sd">    WeasyPrint. Returns ``None``, with a printed notice, when neither is installed</span>
+<span class="sd">    or neither can run (Playwright without its browser, WeasyPrint without its</span>
+<span class="sd">    system libraries): a missing PDF does not fail the build.</span>
 <span class="sd">    """</span>
     <span class="n">html</span> <span class="o">=</span> <span class="n">_markdown_to_html</span><span class="p">(</span><span class="n">md_path</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">renderer</span> <span class="ow">in</span> <span class="p">(</span><span class="n">_pdf_via_playwright</span><span class="p">,</span> <span class="n">_pdf_via_weasyprint</span><span class="p">):</span>
@@ -437,6 +455,12 @@
             <span class="n">renderer</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="n">pdf_path</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">pdf_path</span>
         <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># installed but cannot run</span>
+            <span class="nb">print</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">renderer</span><span class="o">.</span><span class="vm">__name__</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s1">'_pdf_via_'</span><span class="p">)</span><span class="si">}</span><span class="s2"> could not render "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">pdf_path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
             <span class="k">continue</span>
     <span class="nb">print</span><span class="p">(</span>
         <span class="sa">f</span><span class="s2">"Skipping </span><span class="si">{</span><span class="n">pdf_path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: no PDF renderer installed. "</span>
@@ -518,7 +542,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=7cfee9dd"></script>
+</div><script src="../../_static/documentation_options.js?v=92d2dd33"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

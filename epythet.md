@@ -1,4 +1,4 @@
-> built 2026-12-23 16:45 UTC from ecf9bb1 (master) · epythet 0.2.29. Details: build_info.json
+> built 2026-12-23 16:55 UTC from e3890af (master) · epythet 0.2.31. Details: build_info.json
 
 # index.html.md
 
@@ -112,7 +112,7 @@ agentic_first = true
 
 **API generator.** `autosummary` (Sphinx built-in) imports your package, so aliases, `functools.partial` objects and other assigned names keep the docstring of what they point to. `autoapi` parses statically and needs no import. The default `auto` probes the import once and picks `autosummary` when it succeeds, `autoapi` otherwise (a missing optional dependency in CI then costs you the aliases, not the whole API section). Both give the nested tree; both run the normalizer; both skip `__main__`. Under `autosummary`, `ignore` keeps the ignored modules out of the tree, but Python still imports them once while discovering the package.
 
-**PDF aggregate.** `aggregates = ["md", "pdf"]` renders `<package>.pdf` from the Markdown aggregate with Playwright (`pip install "epythet[pdf]" && playwright install chromium`) or WeasyPrint, whichever is installed. No LaTeX.
+**PDF aggregate.** `aggregates = ["md", "pdf"]` renders `<package>.pdf` from the Markdown aggregate with Playwright (`pip install "epythet[pdf]" && playwright install chromium`) or WeasyPrint, whichever is installed. No LaTeX. `aggregates = ["pdf"]` makes the PDF without publishing the `.md`. Without a renderer the PDF is skipped with a notice, and the landing page does not link it.
 
 # The generated `docsrc/`
 
@@ -482,7 +482,9 @@ The two `<link>` tags for a page, with hrefs relative to that page.
 Render a Markdown file to PDF, without LaTeX.
 
 Tries, in order: Playwright (Chromium print-to-PDF, best fidelity) and
-WeasyPrint. Returns `None`, with a printed notice, when neither is installed.
+WeasyPrint. Returns `None`, with a printed notice, when neither is installed
+or neither can run (Playwright without its browser, WeasyPrint without its
+system libraries): a missing PDF does not fail the build.
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
@@ -518,8 +520,9 @@ Produce the flat single-document twins at the root of a built site.
 
 The `.md` aggregate is the Markdown build’s `llms-full.txt` renamed, and
 `llms.txt` is rewritten to point at it. The `.pdf` aggregate is rendered
-from the `.md` one by [`markdown_to_pdf()`](_autosummary/epythet.agent_outputs.html.md#epythet.agent_outputs.markdown_to_pdf), which needs an optional
-renderer; when none is installed the PDF is skipped with a notice.
+from the same text by [`markdown_to_pdf()`](_autosummary/epythet.agent_outputs.html.md#epythet.agent_outputs.markdown_to_pdf) (with or without the `.md`
+one), which needs an optional renderer; when none is installed the PDF is
+skipped with a notice.
 
 
 # _autosummary/epythet.agentic_readme.html.md
@@ -3266,7 +3269,7 @@ Environment variable carrying JSON config overrides (set by `epythet make`).
 
 Environment variable naming the project root (set by `epythet make`).
 
-### epythet.sphinx_conf.epythet_config *= DocsConfig(project_dir=PosixPath('/home/runner/work/epythet/epythet'), name='epythet', version='0.2.29', author='', description='Beautiful, correct documentation from a Python package, with no boilerplate: Sphinx, README landing page, nested API tree, themes, docstring normalizer, agent-facing outputs, GitHub Pages', display_name='epythet', copyright='', repo_url='https://github.com/i2mint/epythet', theme='auto', accent='', mode='auto', theme_options={}, readme={'humor': True, 'agentic_first': True}, ignore=('tests/', 'scrap/', 'examples/', 'ledger/'), ignore_extra=('ledger/',), api_generator='autosummary', agent_outputs=True, aggregates=('md',), ai_artifacts=True, ai_artifacts_template='', provenance=True, provenance_template='', package_dir=PosixPath('/home/runner/work/epythet/epythet/epythet'), docs_dir='docsrc', site_extra=())*
+### epythet.sphinx_conf.epythet_config *= DocsConfig(project_dir=PosixPath('/home/runner/work/epythet/epythet'), name='epythet', version='0.2.31', author='', description='Beautiful, correct documentation from a Python package, with no boilerplate: Sphinx, README landing page, nested API tree, themes, docstring normalizer, agent-facing outputs, GitHub Pages', display_name='epythet', copyright='', repo_url='https://github.com/i2mint/epythet', theme='auto', accent='', mode='auto', theme_options={}, readme={'humor': True, 'agentic_first': True}, ignore=('tests/', 'scrap/', 'examples/', 'ledger/'), ignore_extra=('ledger/',), api_generator='autosummary', agent_outputs=True, aggregates=('md',), ai_artifacts=True, ai_artifacts_template='', provenance=True, provenance_template='', package_dir=PosixPath('/home/runner/work/epythet/epythet/epythet'), docs_dir='docsrc', site_extra=())*
 
 The [`DocsConfig`](_autosummary/epythet.config.html.md#epythet.config.DocsConfig) this configuration was generated from.
 
@@ -6703,20 +6706,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 16:45 UTC** from commit ecf9bb1 on branch master, for **epythet 0.2.29** (from pyproject.toml).
+This documentation was built on **2026-12-23 16:55 UTC** from commit e3890af on branch master, for **epythet 0.2.31** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.2.29) is behind the latest release on PyPI (0.2.30): `pip install epythet` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | ecf9bb1087fb7b52865eb0602bcc3ee6d8c7b033 |
+| Commit              | e3890af0ba59f1d5522458a736641107430202bc |
 | Branch              | master                                   |
-| Tags at this commit | none                                     |
+| Tags at this commit | 0.2.31                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/epythet        |
 
@@ -6725,15 +6726,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/epythet                                                                |
-| Run          | 51384930702                                                                   |
+| Run          | 51387073819                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | ecf9bb1087fb7b52865eb0602bcc3ee6d8c7b033 (in the history of the built commit) |
+| Event commit | df274a101800b23d5164d543465e7ab2b05a4787 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.29  |
+| epythet  | 0.2.31  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -6752,14 +6753,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.2.30, newer than the documented version (0.2.29).
+Latest release: 0.2.31, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/epythet && cd epythet
-git checkout ecf9bb1087fb7b52865eb0602bcc3ee6d8c7b033
-pip install "epythet==0.2.29"
+git checkout e3890af0ba59f1d5522458a736641107430202bc
+pip install "epythet==0.2.31"
 epythet quickstart . --ignore tests/ scrap/ examples/ ledger/
 ```
 

@@ -72,7 +72,9 @@ The two `<link>` tags for a page, with hrefs relative to that page.
 Render a Markdown file to PDF, without LaTeX.
 
 Tries, in order: Playwright (Chromium print-to-PDF, best fidelity) and
-WeasyPrint. Returns `None`, with a printed notice, when neither is installed.
+WeasyPrint. Returns `None`, with a printed notice, when neither is installed
+or neither can run (Playwright without its browser, WeasyPrint without its
+system libraries): a missing PDF does not fail the build.
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
@@ -108,5 +110,6 @@ Produce the flat single-document twins at the root of a built site.
 
 The `.md` aggregate is the Markdown build’s `llms-full.txt` renamed, and
 `llms.txt` is rewritten to point at it. The `.pdf` aggregate is rendered
-from the `.md` one by [`markdown_to_pdf()`](#epythet.agent_outputs.markdown_to_pdf), which needs an optional
-renderer; when none is installed the PDF is skipped with a notice.
+from the same text by [`markdown_to_pdf()`](#epythet.agent_outputs.markdown_to_pdf) (with or without the `.md`
+one), which needs an optional renderer; when none is installed the PDF is
+skipped with a notice.
