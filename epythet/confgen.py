@@ -16,7 +16,6 @@ consequence of the decision record.
 
 from __future__ import annotations
 
-import re
 from typing import Any
 
 from epythet.agent_outputs import sphinx_settings as _agent_settings
@@ -184,22 +183,18 @@ def _autosummary_exclude_patterns(ignore) -> list[str]:
     ``module.rst`` template (:func:`epythet.scaffold.render_autosummary_module_template`):
     ``tests/`` leaves out ``pkg.tests`` and ``pkg.tests.x``, never ``pkg.contests``.
     The patterns are matched against source file names, which end in a source
-    suffix (``.rst``). Glob characters in an entry are taken literally, as in the
-    template.
+    suffix (``.rst``). An entry is a literal name, as in the template, not a glob
+    (unlike ``autoapi_ignore``); one with a glob character names no module, so it
+    gives no pattern.
 
-    >>> _autosummary_exclude_patterns(["tests/", "a/b"])
+    >>> _autosummary_exclude_patterns(["tests/", "a/b", "test_*"])
     ['_autosummary/tests.*', '_autosummary/*.tests.*', '_autosummary/a.b.*', '_autosummary/*.a.b.*']
-    >>> _autosummary_exclude_patterns(["test_*"])
-    ['_autosummary/test_[*].*', '_autosummary/*.test_[*].*']
     """
-    parts = (
-        re.sub(r"([*?[])", r"[\1]", pattern.strip("/").replace("/", "."))
-        for pattern in ignore
-    )
+    parts = (pattern.strip("/").replace("/", ".") for pattern in ignore)
     return [
         pattern
         for part in parts
-        if part
+        if part and not set(part) & set("*?[")
         for pattern in (f"_autosummary/{part}.*", f"_autosummary/*.{part}.*")
     ]
 
