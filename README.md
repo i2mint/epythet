@@ -187,6 +187,8 @@ jobs:
 
 The action installs epythet, installs your project, runs `epythet quickstart . --ignore ...` and pushes `./docsrc/_build/html/` to the `gh-pages` branch.
 
+A GitHub Pages site can be read by anybody, also when its repository is private. So in a private or internal repository the action builds and pushes nothing, and says so in the job's summary, unless you ask for a public site: `public-site: "true"` in the workflow, or `public_site = true` under `[tool.wads.ci.docs]` in `pyproject.toml`. (`public_site = false` is a no in any repository. The action never takes down a site that is there: `gh api -X DELETE repos/OWNER/REPO/pages` does.)
+
 ## Step 2: Enable GitHub Pages
 
 After the CI runs and creates the `gh-pages` branch, you need to tell GitHub to actually serve it. There are two ways to do this:
