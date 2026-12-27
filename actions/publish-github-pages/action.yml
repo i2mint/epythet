@@ -25,7 +25,8 @@ inputs:
     description: "A GitHub Pages site can be read by anybody, also when its repository is
       private. So in a private or internal repository, or when the visibility cannot be
       read, nothing is built or pushed unless this is \"true\" or pyproject.toml says
-      `public_site = true` under [tool.wads.ci.docs]. A public repository needs neither."
+      `public_site = true` under [tool.wads.ci.docs]. A public repository needs neither;
+      `public_site = false` there is a no in any repository."
     required: false
     default: ""
 
@@ -74,19 +75,18 @@ runs:
         fi
       shell: bash
 
+    - name: Set up Python ${{ inputs.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
     # Reads the visibility from GitHub now, and the setting from the commit that is built.
-    # Every later step waits for its yes.
+    # Every later step waits for a yes.
     - name: May this repository have a public site?
       id: may
       uses: i2mint/wads/actions/may-publish-docs@master
       with:
         public-site: ${{ inputs.public-site }}
-
-    - name: Set up Python ${{ inputs.python-version }}
-      if: steps.may.outputs.publish == 'true'
-      uses: actions/setup-python@v5
-      with:
-        python-version: ${{ inputs.python-version }}
 
     - name: Install Epythet
       if: steps.may.outputs.publish == 'true'
@@ -106,8 +106,16 @@ runs:
       run: epythet quickstart . --ignore ${{ inputs.ignore }}
       shell: bash
 
-    - name: Deploy GitHub Pages
+    # Again: the build took a while, and this is where the site goes out.
+    - name: May it still?
+      id: still
       if: steps.may.outputs.publish == 'true'
+      uses: i2mint/wads/actions/may-publish-docs@master
+      with:
+        public-site: ${{ inputs.public-site }}
+
+    - name: Deploy GitHub Pages
+      if: steps.still.outputs.publish == 'true'
       uses: peaceiris/actions-gh-pages@v3.9.1
       with:
         github_token: ${{ inputs.github-token }}
@@ -121,7 +129,7 @@ runs:
         user_email: 'github-actions[bot]@users.noreply.github.com'
 
     - name: Enable GitHub Pages source
-      if: steps.may.outputs.publish == 'true'
+      if: steps.still.outputs.publish == 'true'
       run: |
         # Enable Pages if not already configured, or update if misconfigured.
         # This is idempotent -- safe to run on every CI invocation.

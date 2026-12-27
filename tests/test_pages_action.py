@@ -13,24 +13,37 @@ def _action():
     return yaml.safe_load(ACTION.read_text(encoding="utf-8"))
 
 
-def test_every_step_after_the_question_waits_for_a_yes():
+def _index(steps, id):
+    (at,) = [i for i, step in enumerate(steps) if step.get("id") == id]
+    return at
+
+
+def test_every_step_that_builds_or_pushes_waits_for_a_yes():
     steps = _action()["runs"]["steps"]
-    (at,) = [i for i, step in enumerate(steps) if step.get("id") == "may"]
-    ask = steps[at]
-    assert ask["uses"] == "i2mint/wads/actions/may-publish-docs@master"
-    assert ask["with"] == {"public-site": "${{ inputs.public-site }}"}
-    assert "if" not in ask and "continue-on-error" not in ask
-    after = steps[at + 1 :]
-    assert any("actions-gh-pages@" in str(step.get("uses")) for step in after)
-    assert any("/pages" in str(step.get("run")) for step in after)
-    for step in after:
+    may, still = _index(steps, "may"), _index(steps, "still")
+    for at in (may, still):
+        assert steps[at]["uses"] == "i2mint/wads/actions/may-publish-docs@master"
+        assert steps[at]["with"] == {"public-site": "${{ inputs.public-site }}"}
+        assert "continue-on-error" not in steps[at]
+    assert "if" not in steps[may]
+    for step in steps[may + 1 : still + 1]:
         assert step["if"] == "steps.may.outputs.publish == 'true'", step["name"]
+    pushes = steps[still + 1 :]
+    for step in pushes:
+        assert step["if"] == "steps.still.outputs.publish == 'true'", step["name"]
+    assert "actions-gh-pages@" in pushes[0]["uses"] and "/pages" in pushes[1]["run"]
 
 
-def test_the_question_comes_after_the_commit_to_build_is_checked_out():
-    names = [step.get("name", step.get("uses")) for step in _action()["runs"]["steps"]]
-    assert names[:2] == ["actions/checkout@v4", "Build from the branch tip"]
-    assert names[2] == "May this repository have a public site?"
+def test_the_question_has_the_commit_to_build_and_a_python():
+    steps = _action()["runs"]["steps"]
+    before = [
+        step.get("uses") or step["name"] for step in steps[: _index(steps, "may")]
+    ]
+    assert before == [
+        "actions/checkout@v4",
+        "Build from the branch tip",
+        "actions/setup-python@v5",
+    ]
 
 
 def test_a_public_site_is_not_asked_for_by_default():
