@@ -1,6 +1,6 @@
 name: "publish github pages"
 
-description: "Generate Epythet documentation and push to github pages branch"
+description: "Generate Epythet documentation and push to github pages branch (in a repository that is not public, only when asked for: see public-site)"
 
 inputs:
   ignore:
@@ -20,6 +20,14 @@ inputs:
     description: "Location of generated docs"
     required: false
     default: "./docsrc/_build/html/"
+
+  public-site:
+    description: "A GitHub Pages site can be read by anybody, also when its repository is
+      private. So in a private or internal repository, or when the visibility cannot be
+      read, nothing is built or pushed unless this is \"true\" or pyproject.toml says
+      `public_site = true` under [tool.wads.ci.docs]. A public repository needs neither."
+    required: false
+    default: ""
 
   python-version:
     description: "Python version used to generate documentation. Override
@@ -66,12 +74,22 @@ runs:
         fi
       shell: bash
 
+    # Reads the visibility from GitHub now, and the setting from the commit that is built.
+    # Every later step waits for its yes.
+    - name: May this repository have a public site?
+      id: may
+      uses: i2mint/wads/actions/may-publish-docs@master
+      with:
+        public-site: ${{ inputs.public-site }}
+
     - name: Set up Python ${{ inputs.python-version }}
+      if: steps.may.outputs.publish == 'true'
       uses: actions/setup-python@v5
       with:
         python-version: ${{ inputs.python-version }}
 
     - name: Install Epythet
+      if: steps.may.outputs.publish == 'true'
       run: |
         python -m pip install --upgrade pip
         # The spec defaults to the fleet-wide pin declared on the `epythet-spec` input.
@@ -79,14 +97,17 @@ runs:
       shell: bash
 
     - name: Install Repo Project
+      if: steps.may.outputs.publish == 'true'
       run: pip install -e .
       shell: bash
 
     - name: Generate Documentation
+      if: steps.may.outputs.publish == 'true'
       run: epythet quickstart . --ignore ${{ inputs.ignore }}
       shell: bash
 
     - name: Deploy GitHub Pages
+      if: steps.may.outputs.publish == 'true'
       uses: peaceiris/actions-gh-pages@v3.9.1
       with:
         github_token: ${{ inputs.github-token }}
@@ -100,6 +121,7 @@ runs:
         user_email: 'github-actions[bot]@users.noreply.github.com'
 
     - name: Enable GitHub Pages source
+      if: steps.may.outputs.publish == 'true'
       run: |
         # Enable Pages if not already configured, or update if misconfigured.
         # This is idempotent -- safe to run on every CI invocation.
