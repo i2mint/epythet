@@ -1,4 +1,4 @@
-> built 2026-12-23 17:18 UTC from 19a92e0 (master) · epythet 0.2.31. Details: build_info.json
+> built 2026-12-27 17:16 UTC from 43188f0 (master) · epythet 0.2.32. Details: build_info.json
 
 # index.html.md
 
@@ -189,6 +189,8 @@ jobs:
 ```
 
 The action installs epythet, installs your project, runs `epythet quickstart . --ignore ...` and pushes `./docsrc/_build/html/` to the `gh-pages` branch.
+
+A GitHub Pages site can be read by anybody, also when its repository is private. So in a private or internal repository the action builds and pushes nothing, and says so in the job’s summary, unless you ask for a public site: `public-site: "true"` in the workflow, or `public_site = true` under `[tool.wads.ci.docs]` in `pyproject.toml`. (`public_site = false` is a no in any repository. The action never takes down a site that is there: `gh api -X DELETE repos/OWNER/REPO/pages` does.)
 
 ## Step 2: Enable GitHub Pages
 
@@ -3269,7 +3271,7 @@ Environment variable carrying JSON config overrides (set by `epythet make`).
 
 Environment variable naming the project root (set by `epythet make`).
 
-### epythet.sphinx_conf.epythet_config *= DocsConfig(project_dir=PosixPath('/home/runner/work/epythet/epythet'), name='epythet', version='0.2.31', author='', description='Beautiful, correct documentation from a Python package, with no boilerplate: Sphinx, README landing page, nested API tree, themes, docstring normalizer, agent-facing outputs, GitHub Pages', display_name='epythet', copyright='', repo_url='https://github.com/i2mint/epythet', theme='auto', accent='', mode='auto', theme_options={}, readme={'humor': True, 'agentic_first': True}, ignore=('tests/', 'scrap/', 'examples/', 'ledger/'), ignore_extra=('ledger/',), api_generator='autosummary', agent_outputs=True, aggregates=('md',), ai_artifacts=True, ai_artifacts_template='', provenance=True, provenance_template='', package_dir=PosixPath('/home/runner/work/epythet/epythet/epythet'), docs_dir='docsrc', site_extra=())*
+### epythet.sphinx_conf.epythet_config *= DocsConfig(project_dir=PosixPath('/home/runner/work/epythet/epythet'), name='epythet', version='0.2.32', author='', description='Beautiful, correct documentation from a Python package, with no boilerplate: Sphinx, README landing page, nested API tree, themes, docstring normalizer, agent-facing outputs, GitHub Pages', display_name='epythet', copyright='', repo_url='https://github.com/i2mint/epythet', theme='auto', accent='', mode='auto', theme_options={}, readme={'humor': True, 'agentic_first': True}, ignore=('tests/', 'scrap/', 'examples/', 'ledger/'), ignore_extra=('ledger/',), api_generator='autosummary', agent_outputs=True, aggregates=('md',), ai_artifacts=True, ai_artifacts_template='', provenance=True, provenance_template='', package_dir=PosixPath('/home/runner/work/epythet/epythet/epythet'), docs_dir='docsrc', site_extra=())*
 
 The [`DocsConfig`](_autosummary/epythet.config.html.md#epythet.config.DocsConfig) this configuration was generated from.
 
@@ -6706,18 +6708,16 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 17:18 UTC** from commit 19a92e0 on branch master, for **epythet 0.2.31** (from pyproject.toml).
+This documentation was built on **2026-12-27 17:16 UTC** from commit 43188f0 on branch master, for **epythet 0.2.32** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.2.31) is behind the latest release on PyPI (0.2.32): `pip install epythet` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 19a92e0365bda2f0442574145ba8bf9750a6e42d |
+| Commit              | 43188f0655508709830dcf8625cc7bd3acb2bdb9 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -6728,15 +6728,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/epythet                                                                |
-| Run          | 51391751292                                                                   |
+| Run          | 52143264031                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 19a92e0365bda2f0442574145ba8bf9750a6e42d (in the history of the built commit) |
+| Event commit | 43188f0655508709830dcf8625cc7bd3acb2bdb9 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.31  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -6755,14 +6755,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.2.32, newer than the documented version (0.2.31).
+Latest release: 0.2.32, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/epythet && cd epythet
-git checkout 19a92e0365bda2f0442574145ba8bf9750a6e42d
-pip install "epythet==0.2.31"
+git checkout 43188f0655508709830dcf8625cc7bd3acb2bdb9
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/ ledger/
 ```
 

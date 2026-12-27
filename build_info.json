@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T17:18:26Z",
+  "built_at": "2026-12-27T17:16:41Z",
   "package": {
     "name": "epythet",
-    "version": "0.2.31",
+    "version": "0.2.32",
     "display_name": "epythet",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "19a92e0365bda2f0442574145ba8bf9750a6e42d",
-    "short_commit": "19a92e0",
+    "commit": "43188f0655508709830dcf8625cc7bd3acb2bdb9",
+    "short_commit": "43188f0",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/epythet",
-    "commit_url": "https://github.com/i2mint/epythet/commit/19a92e0365bda2f0442574145ba8bf9750a6e42d",
+    "commit_url": "https://github.com/i2mint/epythet/commit/43188f0655508709830dcf8625cc7bd3acb2bdb9",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/epythet",
-    "sha": "19a92e0365bda2f0442574145ba8bf9750a6e42d",
+    "sha": "43188f0655508709830dcf8625cc7bd3acb2bdb9",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "51391751292",
-    "run_url": "https://github.com/i2mint/epythet/actions/runs/51391751292",
+    "run_id": "52143264031",
+    "run_url": "https://github.com/i2mint/epythet/actions/runs/52143264031",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.31",
+    "epythet": "0.2.32",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -62,15 +62,13 @@
   "pypi": {
     "checked": true,
     "latest": "0.2.32",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/epythet && cd epythet\ngit checkout 19a92e0365bda2f0442574145ba8bf9750a6e42d\npip install \"epythet==0.2.31\"\nepythet quickstart . --ignore tests/ scrap/ examples/ ledger/",
+  "reproduce": "git clone https://github.com/i2mint/epythet && cd epythet\ngit checkout 43188f0655508709830dcf8625cc7bd3acb2bdb9\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/ ledger/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.2.31) is behind the latest release on PyPI (0.2.32): `pip install epythet` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }

@@ -513,6 +513,7 @@ epythet<span class="w"> </span>quickstart<span class="w"> </span>/path/to/projec
 </pre></div>
 </div>
 <p>The action installs epythet, installs your project, runs <code class="docutils literal notranslate"><span class="pre">epythet</span> <span class="pre">quickstart</span> <span class="pre">.</span> <span class="pre">--ignore</span> <span class="pre">...</span></code> and pushes <code class="docutils literal notranslate"><span class="pre">./docsrc/_build/html/</span></code> to the <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> branch.</p>
+<p>A GitHub Pages site can be read by anybody, also when its repository is private. So in a private or internal repository the action builds and pushes nothing, and says so in the job’s summary, unless you ask for a public site: <code class="docutils literal notranslate"><span class="pre">public-site:</span> <span class="pre">&quot;true&quot;</span></code> in the workflow, or <code class="docutils literal notranslate"><span class="pre">public_site</span> <span class="pre">=</span> <span class="pre">true</span></code> under <code class="docutils literal notranslate"><span class="pre">[tool.wads.ci.docs]</span></code> in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>. (<code class="docutils literal notranslate"><span class="pre">public_site</span> <span class="pre">=</span> <span class="pre">false</span></code> is a no in any repository. The action never takes down a site that is there: <code class="docutils literal notranslate"><span class="pre">gh</span> <span class="pre">api</span> <span class="pre">-X</span> <span class="pre">DELETE</span> <span class="pre">repos/OWNER/REPO/pages</span></code> does.)</p>
 </section>
 <section id="step-2-enable-github-pages">
 <h2>Step 2: Enable GitHub Pages<a class="headerlink" href="#step-2-enable-github-pages" title="Link to this heading">¶</a></h2>
@@ -646,7 +647,7 @@ epythet<span class="w"> </span>repair<span class="w"> </span>path/to/pkg<span cl
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 17:18 UTC from <a href="https://github.com/i2mint/epythet/commit/19a92e0365bda2f0442574145ba8bf9750a6e42d">19a92e0</a> (master) · epythet 0.2.31 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-27 17:16 UTC from <a href="https://github.com/i2mint/epythet/commit/43188f0655508709830dcf8625cc7bd3acb2bdb9">43188f0</a> (master) · epythet 0.2.32 · <a href="about-this-build.html">about this build</a></p>
         </article>
       </div>
       <footer>
@@ -682,7 +683,7 @@ epythet<span class="w"> </span>repair<span class="w"> </span>path/to/pkg<span cl
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=92d2dd33"></script>
+</div><script src="_static/documentation_options.js?v=b26347d8"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
