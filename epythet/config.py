@@ -420,6 +420,12 @@ def _coerce_tool_fields(tool: dict[str, Any]) -> dict[str, Any]:
             )
         elif key in ("theme_options", "readme") and not isinstance(value, dict):
             raise ConfigError(f"[tool.epythet.{key}] must be a table")
+        if key in _LIST_KEYS and not (
+            isinstance(value, (list, tuple)) and all(isinstance(v, str) for v in value)
+        ):
+            raise ConfigError(f"[tool.epythet] {key} must be a list of strings")
+        if key in ("docs_dir", "package_dir") and not isinstance(value, str):
+            raise ConfigError(f"[tool.epythet] {key} must be a string")
         out[key] = value
     unknown = set(out) - set(DocsConfig.__dataclass_fields__) - {"project_dir"}
     if unknown:
