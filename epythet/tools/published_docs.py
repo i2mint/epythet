@@ -314,7 +314,7 @@ def dflt_headers(token=None):
     if token is None:
         token = github_token()
     return {
-        "Authorization": f"token {token}",
+        "Authorization": f"token {token.strip()}",
         "Accept": "application/vnd.github.v3+json",
     }
 

@@ -9,6 +9,7 @@ normalized doctests, the agent outputs and the aggregate. It runs Sphinx twice
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -179,7 +180,10 @@ def test_repo_relative_readme_links_point_at_the_repository(site):
     index = (site / "index.html").read_text()
     assert 'href="https://github.com/org/demo/blob/HEAD/misc/design.md"' in index
     assert 'href="https://github.com/org/demo/tree/HEAD/examples"' in index
-    assert 'href="#nope.md"' in index  # a path that does not exist is left alone
+    # a path that does not exist is left alone: how myst renders that dead link
+    # ("#nope.md" in 5.1, "nope.md" from 5.2) is not epythet's business
+    assert re.search(r'href="#?nope\.md"', index)
+    assert "HEAD/nope.md" not in index
 
 
 def test_landing_page_is_the_readme(site):

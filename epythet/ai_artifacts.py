@@ -558,6 +558,11 @@ def render_ai_artifacts_page(
         ``subagents_section``, ``instructions_section``, ``outputs_section``
     :param agent: the host named in the ``gh skill install`` lines
     """
+    from epythet.agent_outputs import _has_pdf_renderer
+
+    outputs = agent_outputs_for(config)
+    if not _has_pdf_renderer():  # the build skips the PDF: do not list it
+        outputs = [o for o in outputs if o.kind != "aggregate_pdf"]
     repo_stub = repo_stub_for(config.repo_url)
     source_base = f"https://github.com/{repo_stub}/tree/HEAD/" if repo_stub else ""
     return template.format(
@@ -573,7 +578,7 @@ def render_ai_artifacts_page(
         instructions_section=_render_instructions(
             artifacts.instruction_files, source_base
         ),
-        outputs_section=_render_outputs(agent_outputs_for(config)),
+        outputs_section=_render_outputs(outputs),
     )
 
 

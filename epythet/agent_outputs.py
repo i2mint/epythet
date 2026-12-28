@@ -128,7 +128,9 @@ def write_aggregates(
                 source = Path(tmp) / md_target.name
                 shutil.copyfile(full, source)
                 pdf = markdown_to_pdf(source, pdf_target)
-        if pdf is not None:
+        if pdf is None:  # do not serve the one an earlier build left
+            pdf_target.unlink(missing_ok=True)
+        else:
             written["pdf"] = pdf
     return written
 
@@ -147,6 +149,7 @@ def markdown_to_pdf(md_path: Path, pdf_path: Path) -> Path | None:
     system libraries): a missing PDF does not fail the build.
     """
     html = _markdown_to_html(md_path)
+    could_not_run = False
     for renderer in (_pdf_via_playwright, _pdf_via_weasyprint):
         try:
             renderer(html, pdf_path)
@@ -154,13 +157,17 @@ def markdown_to_pdf(md_path: Path, pdf_path: Path) -> Path | None:
         except ImportError:
             continue
         except Exception as error:  # installed but cannot run
+            could_not_run = True
+            # the first line says enough: Playwright's error is a multi-line box
+            why = str(error).strip().partition("\n")[0] or type(error).__name__
             print(
                 f"{renderer.__name__.removeprefix('_pdf_via_')} could not render "
-                f"{pdf_path.name}: {error}"
+                f"{pdf_path.name}: {why}"
             )
             continue
+    reason = "could run" if could_not_run else "installed"
     print(
-        f"Skipping {pdf_path.name}: no PDF renderer installed. "
+        f"Skipping {pdf_path.name}: no PDF renderer {reason}. "
         "Install one with `pip install playwright && playwright install chromium` "
         "or `pip install weasyprint`."
     )

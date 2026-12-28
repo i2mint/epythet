@@ -745,12 +745,43 @@ def _paragraph_continuation(lines, contexts, k: int) -> str:
     if _ENTRY_START_RE.match(nxt):  # a new ``name:`` / ``name (type):`` entry
         return ""
     if contexts[k] == PROSE and indent_of(nxt) != indent_of(line):
-        return ""  # an indented line starts a definition, its own inline context
+        # an indented line starts a definition, its own inline context, unless it
+        # goes on with the Args-like entry that napoleon makes one field of
+        if not (indent_of(nxt) > indent_of(line) and _is_field_entry(lines, k)):
+            return ""
     return _LITERAL_SPAN_RE.split(nxt, maxsplit=1)[0]
 
 
 #: A line starting a Google-style ``Args:`` entry, which napoleon makes its own field.
-_ENTRY_START_RE = re.compile(r"^\s*\*{0,2}\w+(\s*\(.*\))?:(\s|$)")
+#: The ``(type)`` may hold one level of parentheses, so prose such as
+#: ``value (a) b (c): 3`` is not an entry.
+_ENTRY_START_RE = re.compile(
+    r"^\s*\*{0,2}\w+(\s*\((?:[^()]|\([^()]*\))*\))?:(\s|$)"
+)
+
+#: Sections whose entries (``name: description``) napoleon makes fields of.
+_FIELD_SECTIONS = frozenset(
+    {
+        "args", "arguments", "attributes", "keyword args", "keyword arguments",
+        "other parameters", "parameters", "raise", "raises", "receive", "receives",
+        "warn", "warns",
+    }
+)  # fmt: skip
+
+
+def _is_field_entry(lines, k: int) -> bool:
+    """Whether ``lines[k]`` starts an entry of an ``Args:``-like section.
+
+    >>> _is_field_entry(["Args:", "    x: the x"], 1), _is_field_entry(["x: y"], 0)
+    (True, False)
+    """
+    body = google_section_bodies(lines)[k]
+    if body != indent_of(lines[k]) or not _ENTRY_START_RE.match(lines[k]):
+        return False
+    for line in reversed(lines[:k]):
+        if _is_section_header(line) and indent_of(line) < body:
+            return line.strip().rstrip(":").lower() in _FIELD_SECTIONS
+    return False
 
 
 def _escape_stars_in_segment(segment: str, tail: str = "") -> str:
