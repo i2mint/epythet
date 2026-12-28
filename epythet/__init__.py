@@ -62,6 +62,7 @@ from epythet.tools import (
     pages_config,
     check_pages_setup,
     enable_pages,
+    PublicSiteNotAllowed,
     configure_github_pages,
     repo_stub_from_local_dir,
 )

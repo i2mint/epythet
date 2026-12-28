@@ -211,6 +211,8 @@ epythet check-pages owner/repo
 epythet configure-pages owner/repo
 ```
 
+Anybody can read a GitHub Pages site, also when its repository is private. So for a private or internal repository, or one whose visibility cannot be read, `configure-pages` and `enable_pages` change nothing unless you ask for a public site with `--public-site` (Python: `public_site=True`).
+
 Or from Python:
 
 ```python

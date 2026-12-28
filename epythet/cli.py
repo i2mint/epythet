@@ -63,17 +63,26 @@ def check_pages(repo, *, no_url_check: bool = False):
         print(f"  {key}: {result[key]}")
 
 
-def configure_pages(repo, *, branch: str = "gh-pages", path: str = "/"):
+def configure_pages(
+    repo, *, branch: str = "gh-pages", path: str = "/", public_site: bool = False
+):
     """Enable or fix GitHub Pages for a repo. Requires gh CLI or GITHUB_TOKEN.
 
     :param repo: GitHub repo as 'owner/repo', or path to a local git checkout.
     :param branch: Branch to serve Pages from (default: gh-pages).
     :param path: Folder within the branch (default: /).
+    :param public_site: Go on although the repository is not public (anybody can
+        read a Pages site).
     """
-    from epythet.tools.published_docs import enable_pages
+    from epythet.tools.published_docs import PublicSiteNotAllowed, enable_pages
 
     repo_stub = _resolve_repo_stub(repo)
-    result = enable_pages(repo_stub, branch=branch, path=path)
+    try:
+        result = enable_pages(
+            repo_stub, branch=branch, path=path, public_site=public_site
+        )
+    except PublicSiteNotAllowed as refusal:
+        raise SystemExit(str(refusal))
     if result is not None:
         org = repo_stub.split("/")[0]
         repo_name = repo_stub.split("/")[1]
@@ -153,6 +162,10 @@ def _resolve_repo_stub(repo):
         )
     return stub
 
+
+#: ``--public-site`` starts with the same letter as ``--path``, which would take
+#: ``-p`` away from ``--path``; keep it.
+configure_pages._cw = {"params": {"path": {"flags": ["-p", "--path"]}}}
 
 #: The commands ``epythet`` exposes, in the order they appear in ``--help``.
 COMMANDS = [

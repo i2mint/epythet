@@ -408,6 +408,45 @@ def branch_exists(
         return False
 
 
+class PublicSiteNotAllowed(RuntimeError):
+    """The repository is not known to be public, and no public site was asked for."""
+
+
+def require_public_site_allowed(
+    repo_stub: str, *, public_site: bool = False, headers: Headers = None
+):
+    """Raise unless a site for this repository may be turned on.
+
+    A GitHub Pages site can be read by anybody, also when its repository is private.
+    So only a repository that GitHub reports as ``public`` goes on by itself; a
+    private or internal one, or one whose visibility cannot be read, needs
+    ``public_site=True``.
+
+    >>> require_public_site_allowed('o/r', public_site=True)
+    """
+    if public_site:
+        return
+    cause = None
+    try:
+        data = _github_api_get(f"repos/{repo_stub}", headers=headers)
+        visibility = (data or {}).get("visibility")
+    except Exception as error:  # whatever the reason, not knowing is a no
+        visibility, cause = None, error
+    if visibility == "public":
+        return
+    if visibility:
+        found = f"is {visibility}"
+    else:
+        found = "has a visibility that cannot be read"
+        if cause:
+            found += f" ({cause})"
+    raise PublicSiteNotAllowed(
+        f"{repo_stub} {found}, and anybody can read a GitHub Pages site. "
+        "Nothing was changed. If a public site is wanted, ask for it: "
+        "--public-site (command line) or public_site=True (Python)."
+    ) from cause
+
+
 def configure_github_pages(
     repo_stub: str,
     *,
@@ -416,9 +455,13 @@ def configure_github_pages(
     ensure_branch_exists=True,
     headers: HeadersSpec = dflt_headers,
     verbose=DFLT_VERBOSE,
+    public_site: bool = False,
 ):
     """
     Configure or update GitHub Pages for a repo.
+
+    Raises ``PublicSiteNotAllowed``, before changing anything, for a repository that
+    is not public, unless ``public_site`` is true.
 
     Example:
 
@@ -428,6 +471,7 @@ def configure_github_pages(
     _clog = partial(clog, verbose)
 
     headers = _get_obj(headers)
+    require_public_site_allowed(repo_stub, public_site=public_site, headers=headers)
 
     if not branch_exists(repo_stub, target_branch, headers=headers):
         if ensure_branch_exists:
@@ -483,6 +527,7 @@ def enable_pages(
     *,
     branch=DFLT_DOCS_BRANCH,
     path=DFLT_DOCS_FOLDER,
+    public_site: bool = False,
 ):
     """Enable or update GitHub Pages for a repo. Uses ``gh`` CLI or GITHUB_TOKEN.
 
@@ -494,8 +539,12 @@ def enable_pages(
     both calls; any other failure raises (409 and 422, "already exists", go on to
     the update, and raise if that finds nothing).
 
+    Raises ``PublicSiteNotAllowed``, before changing anything, for a repository that
+    is not public, unless ``public_site`` is true.
+
     >>> enable_pages('thorwhalen/denote')  # doctest: +SKIP
     """
+    require_public_site_allowed(repo_stub, public_site=public_site)
     data = {"source": {"branch": branch, "path": path}}
 
     # Try POST first (create), fall back to PUT (update), as the publish action does
@@ -623,7 +672,9 @@ def repo_stubs_for_org(org: Org) -> RepoStubs:
     return [f"{org}/{repo}" for repo in list(org_reader)]
 
 
-def configure_github_pages_for_repo_stubs(repo_stubs: RepoStubs | Org):
+def configure_github_pages_for_repo_stubs(
+    repo_stubs: RepoStubs | Org, *, public_site: bool = False
+):
     """
     Configure Pages for an iterable of repo stubs, or all repos in an organization.
 
@@ -631,12 +682,18 @@ def configure_github_pages_for_repo_stubs(repo_stubs: RepoStubs | Org):
     ...     configure_github_pages_for_stubs('i2mint')  # doctest: +SKIP
     ... )
 
+    A repository that is not public is left alone (unless ``public_site`` is true)
+    and yields its ``PublicSiteNotAllowed`` as the result.
     """
     if isinstance(repo_stubs, str):
         repo_stubs = repo_stubs_for_org(repo_stubs)
 
     for repo_stub in repo_stubs:
-        yield repo_stub, configure_github_pages(repo_stub)
+        try:
+            result = configure_github_pages(repo_stub, public_site=public_site)
+        except PublicSiteNotAllowed as refusal:
+            result = refusal
+        yield repo_stub, result
 
 
 def repo_stub_from_local_dir(path="."):
