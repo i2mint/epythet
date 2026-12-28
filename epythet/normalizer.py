@@ -764,9 +764,7 @@ def _paragraph_continuation(lines, contexts, fields, k: int) -> str:
 #: A line starting a Google-style ``Args:`` entry, which napoleon makes its own field.
 #: The ``(type)`` may hold one level of parentheses, so prose such as
 #: ``value (a) b (c): 3`` is not an entry.
-_ENTRY_START_RE = re.compile(
-    r"^\s*\*{0,2}\w+(\s*\((?:[^()]|\([^()]*\))*\))?:(\s|$)"
-)
+_ENTRY_START_RE = re.compile(r"^\s*\*{0,2}\w+(\s*\((?:[^()]|\([^()]*\))*\))?:(\s|$)")
 
 #: Sections whose entries (``name: description``) napoleon makes fields of.
 _FIELD_SECTIONS = frozenset(
