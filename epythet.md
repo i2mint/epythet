@@ -1,4 +1,4 @@
-> built 2026-12-27 17:16 UTC from 43188f0 (master) · epythet 0.2.32. Details: build_info.json
+> built 2026-12-28 02:49 UTC from 6c49384 (master) · epythet 0.2.33. Details: build_info.json
 
 # index.html.md
 
@@ -214,6 +214,8 @@ epythet check-pages owner/repo
 epythet configure-pages owner/repo
 ```
 
+Anybody can read a GitHub Pages site, also when its repository is private. So for a private or internal repository, or one whose visibility cannot be read, `configure-pages` and `enable_pages` change nothing unless you ask for a public site with `--public-site` (Python: `public_site=True`).
+
 Or from Python:
 
 ```python
@@ -238,7 +240,7 @@ environment variable.
 
 Under the hood, `configure-pages` is just the GitHub Pages REST API — the direct
 `gh` equivalent of *Settings > Pages → Branch `gh-pages`, folder `/ (root)` →
-Save* is:
+Save* is (this call has no visibility check, so read `gh api repos/owner/repo --jq .visibility` first):
 
 ```bash
 # POST creates the Pages site (when Pages is not yet enabled — GitHub's default);
@@ -1302,14 +1304,14 @@ and writes it to `PROJECT_DIR/docsrc/_build/html`.
 
 ### Functions
 
-| [`ai_artifacts`](_autosummary/epythet.cli.html.md#epythet.cli.ai_artifacts)(project_dir, \*[, format])   | List the AI agent artifacts a project ships (skills, subagents, instruction files).   |
-|--------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
-| [`build_info`](_autosummary/epythet.cli.html.md#epythet.cli.build_info)(project_dir, \*[, no_pypi])    | Print the build provenance record for a project as JSON.                              |
-| [`check_pages`](_autosummary/epythet.cli.html.md#epythet.cli.check_pages)(repo, \*[, no_url_check])     | Diagnose GitHub Pages setup for a repo.                                               |
-| [`configure_pages`](_autosummary/epythet.cli.html.md#epythet.cli.configure_pages)(repo, \*[, branch, path]) | Enable or fix GitHub Pages for a repo.                                                |
-| [`epythet_cli`](_autosummary/epythet.cli.html.md#epythet.cli.epythet_cli)([argv])                       | Entry point for the `epythet` console script.                                         |
-| [`mk_epythet_parser`](_autosummary/epythet.cli.html.md#epythet.cli.mk_epythet_parser)(\*\*parser_kwargs)      | The full `epythet` parser: the flat commands, the tool commands, the `ledger` group.  |
-| [`quickstart`](_autosummary/epythet.cli.html.md#epythet.cli.quickstart)(project_dir, \*[, ignore])     | Scaffold docsrc and build the HTML documentation in one go.                           |
+| [`ai_artifacts`](_autosummary/epythet.cli.html.md#epythet.cli.ai_artifacts)(project_dir, \*[, format])        | List the AI agent artifacts a project ships (skills, subagents, instruction files).   |
+|-------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+| [`build_info`](_autosummary/epythet.cli.html.md#epythet.cli.build_info)(project_dir, \*[, no_pypi])         | Print the build provenance record for a project as JSON.                              |
+| [`check_pages`](_autosummary/epythet.cli.html.md#epythet.cli.check_pages)(repo, \*[, no_url_check])          | Diagnose GitHub Pages setup for a repo.                                               |
+| [`configure_pages`](_autosummary/epythet.cli.html.md#epythet.cli.configure_pages)(repo, \*[, branch, path, ...]) | Enable or fix GitHub Pages for a repo.                                                |
+| [`epythet_cli`](_autosummary/epythet.cli.html.md#epythet.cli.epythet_cli)([argv])                            | Entry point for the `epythet` console script.                                         |
+| [`mk_epythet_parser`](_autosummary/epythet.cli.html.md#epythet.cli.mk_epythet_parser)(\*\*parser_kwargs)           | The full `epythet` parser: the flat commands, the tool commands, the `ledger` group.  |
+| [`quickstart`](_autosummary/epythet.cli.html.md#epythet.cli.quickstart)(project_dir, \*[, ignore])          | Scaffold docsrc and build the HTML documentation in one go.                           |
 
 ### epythet.cli.COMMANDS *= [<function make_docsrc>, <function make_autodocs>, <function make>, <function quickstart>, <function check_pages>, <function configure_pages>, <function validate>, <function ai_artifacts>, <function ai_readme_check>, <function build_info>]*
 
@@ -1371,7 +1373,7 @@ Diagnose GitHub Pages setup for a repo.
   * **repo** – GitHub repo as ‘owner/repo’, or path to a local git checkout.
   * **no_url_check** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Skip checking if the docs URL actually responds.
 
-### epythet.cli.configure_pages(repo, `*`, branch='gh-pages', path='/')
+### epythet.cli.configure_pages(repo, `*`, branch='gh-pages', path='/', public_site=False)
 
 Enable or fix GitHub Pages for a repo. Requires gh CLI or GITHUB_TOKEN.
 
@@ -1379,6 +1381,8 @@ Enable or fix GitHub Pages for a repo. Requires gh CLI or GITHUB_TOKEN.
   * **repo** – GitHub repo as ‘owner/repo’, or path to a local git checkout.
   * **branch** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Branch to serve Pages from (default: gh-pages).
   * **path** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Folder within the branch (default: /).
+  * **public_site** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Go on although the repository is not public (anybody can
+    read a Pages site).
 
 ### epythet.cli.epythet_cli(argv=None)
 
@@ -3271,7 +3275,7 @@ Environment variable carrying JSON config overrides (set by `epythet make`).
 
 Environment variable naming the project root (set by `epythet make`).
 
-### epythet.sphinx_conf.epythet_config *= DocsConfig(project_dir=PosixPath('/home/runner/work/epythet/epythet'), name='epythet', version='0.2.32', author='', description='Beautiful, correct documentation from a Python package, with no boilerplate: Sphinx, README landing page, nested API tree, themes, docstring normalizer, agent-facing outputs, GitHub Pages', display_name='epythet', copyright='', repo_url='https://github.com/i2mint/epythet', theme='auto', accent='', mode='auto', theme_options={}, readme={'humor': True, 'agentic_first': True}, ignore=('tests/', 'scrap/', 'examples/', 'ledger/'), ignore_extra=('ledger/',), api_generator='autosummary', agent_outputs=True, aggregates=('md',), ai_artifacts=True, ai_artifacts_template='', provenance=True, provenance_template='', package_dir=PosixPath('/home/runner/work/epythet/epythet/epythet'), docs_dir='docsrc', site_extra=())*
+### epythet.sphinx_conf.epythet_config *= DocsConfig(project_dir=PosixPath('/home/runner/work/epythet/epythet'), name='epythet', version='0.2.33', author='', description='Beautiful, correct documentation from a Python package, with no boilerplate: Sphinx, README landing page, nested API tree, themes, docstring normalizer, agent-facing outputs, GitHub Pages', display_name='epythet', copyright='', repo_url='https://github.com/i2mint/epythet', theme='auto', accent='', mode='auto', theme_options={}, readme={'humor': True, 'agentic_first': True}, ignore=('tests/', 'scrap/', 'examples/', 'ledger/'), ignore_extra=('ledger/',), api_generator='autosummary', agent_outputs=True, aggregates=('md',), ai_artifacts=True, ai_artifacts_template='', provenance=True, provenance_template='', package_dir=PosixPath('/home/runner/work/epythet/epythet/epythet'), docs_dir='docsrc', site_extra=())*
 
 The [`DocsConfig`](_autosummary/epythet.config.html.md#epythet.config.DocsConfig) this configuration was generated from.
 
@@ -4231,10 +4235,10 @@ Elements for a tool to setup docs and check if docs are published, and if not, w
 | `clog`(condition, \*args, \*\*kwargs)                                                              |                                                                                                                                                                                                                                          |
 | [`commit_data`](_autosummary/epythet.tools.published_docs.html.md#epythet.tools.published_docs.commit_data)(repo_stub, branch, \*[, headers])     | Retrieves data about the latest commit on a branch of a GitHub repository.                                                                                                                                                               |
 | [`configure_github_pages`](_autosummary/epythet.tools.published_docs.html.md#epythet.tools.published_docs.configure_github_pages)(repo_stub, \*[, ...])      | Configure or update GitHub Pages for a repo.                                                                                                                                                                                             |
-| [`configure_github_pages_for_repo_stubs`](_autosummary/epythet.tools.published_docs.html.md#epythet.tools.published_docs.configure_github_pages_for_repo_stubs)(repo_stubs) | Configure Pages for an iterable of repo stubs, or all repos in an organization.                                                                                                                                                          |
+| [`configure_github_pages_for_repo_stubs`](_autosummary/epythet.tools.published_docs.html.md#epythet.tools.published_docs.configure_github_pages_for_repo_stubs)(...[, ...]) | Configure Pages for an iterable of repo stubs, or all repos in an organization.                                                                                                                                                          |
 | [`default_branch_and_commit_sha`](_autosummary/epythet.tools.published_docs.html.md#epythet.tools.published_docs.default_branch_and_commit_sha)(repo_stub, \*)      | Retrieves the default branch and current commit SHA for a given GitHub repository.                                                                                                                                                       |
 | `dflt_headers`([token])                                                                            |                                                                                                                                                                                                                                          |
-| [`enable_pages`](_autosummary/epythet.tools.published_docs.html.md#epythet.tools.published_docs.enable_pages)(repo_stub, \*[, branch, path])       | Enable or update GitHub Pages for a repo.                                                                                                                                                                                                |
+| [`enable_pages`](_autosummary/epythet.tools.published_docs.html.md#epythet.tools.published_docs.enable_pages)(repo_stub, \*[, branch, path, ...])  | Enable or update GitHub Pages for a repo.                                                                                                                                                                                                |
 | [`ensure_branch`](_autosummary/epythet.tools.published_docs.html.md#epythet.tools.published_docs.ensure_branch)(repo_stub, \*, branch[, ...])       | Ensures a branch exists.                                                                                                                                                                                                                 |
 | [`github_org_and_repo`](_autosummary/epythet.tools.published_docs.html.md#epythet.tools.published_docs.github_org_and_repo)(github_url)                   |                                                                                                                                                                                                                                          |
 | `github_token`([env_var])                                                                          |                                                                                                                                                                                                                                          |
@@ -4247,11 +4251,23 @@ Elements for a tool to setup docs and check if docs are published, and if not, w
 | `repo_stubs_for_org`(org)                                                                          |                                                                                                                                                                                                                                          |
 | [`repo_url_to_docs_url`](_autosummary/epythet.tools.published_docs.html.md#epythet.tools.published_docs.repo_url_to_docs_url)(repo_url)                    |                                                                                                                                                                                                                                          |
 | [`repo_url_to_repo_docs_url`](_autosummary/epythet.tools.published_docs.html.md#epythet.tools.published_docs.repo_url_to_repo_docs_url)(repo_url)               |                                                                                                                                                                                                                                          |
+| [`require_public_site_allowed`](_autosummary/epythet.tools.published_docs.html.md#epythet.tools.published_docs.require_public_site_allowed)(repo_stub, \*[, ...]) | Raise unless a site for this repository may be turned on.                                                                                                                                                                                |
 | `table_url_to_df`(url)                                                                             |                                                                                                                                                                                                                                          |
 | `token_user_info`([token, verbose])                                                                |                                                                                                                                                                                                                                          |
 | `url_exists`(url)                                                                                  |                                                                                                                                                                                                                                          |
 | `url_of_urls_csv_to_urls`(url[, url_column])                                                       |                                                                                                                                                                                                                                          |
 | `verify_repo_access`(repo_stub, \*[, verbose])                                                     |                                                                                                                                                                                                                                          |
+
+### Exceptions
+
+| [`PublicSiteNotAllowed`](_autosummary/epythet.tools.published_docs.html.md#epythet.tools.published_docs.PublicSiteNotAllowed)   | The repository is not known to be public, and no public site was asked for.   |
+|-------------------------------------------------------------------------|-------------------------------------------------------------------------------|
+
+### *exception* epythet.tools.published_docs.PublicSiteNotAllowed
+
+Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#RuntimeError)
+
+The repository is not known to be public, and no public site was asked for.
 
 ### epythet.tools.published_docs.branch_exists(repo_stub, branch, \*, headers=<function dflt_headers>, verbose=True)
 
@@ -4299,9 +4315,12 @@ Retrieves data about the latest commit on a branch of a GitHub repository.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### epythet.tools.published_docs.configure_github_pages(repo_stub, \*, target_branch='gh-pages', folder='/', ensure_branch_exists=True, headers=<function dflt_headers>, verbose=True)
+### epythet.tools.published_docs.configure_github_pages(repo_stub, \*, target_branch='gh-pages', folder='/', ensure_branch_exists=True, headers=<function dflt_headers>, verbose=True, public_site=False)
 
 Configure or update GitHub Pages for a repo.
+
+Raises `PublicSiteNotAllowed`, before changing anything, for a repository that
+is not public, unless `public_site` is true.
 
 ### Example
 
@@ -4309,7 +4328,7 @@ Configure or update GitHub Pages for a repo.
 >>> configure_github_pages('i2mint/epythet')
 ```
 
-### epythet.tools.published_docs.configure_github_pages_for_repo_stubs(repo_stubs)
+### epythet.tools.published_docs.configure_github_pages_for_repo_stubs(repo_stubs, `*`, public_site=False)
 
 Configure Pages for an iterable of repo stubs, or all repos in an organization.
 
@@ -4318,6 +4337,9 @@ Configure Pages for an iterable of repo stubs, or all repos in an organization.
 ...     configure_github_pages_for_stubs('i2mint')
 ... )
 ```
+
+A repository that is not public is left alone (unless `public_site` is true)
+and yields its `PublicSiteNotAllowed` as the result.
 
 ### epythet.tools.published_docs.default_branch_and_commit_sha(repo_stub, \*, headers=<function dflt_headers>)
 
@@ -4331,7 +4353,7 @@ Retrieves the default branch and current commit SHA for a given GitHub repositor
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### epythet.tools.published_docs.enable_pages(repo_stub, `*`, branch='gh-pages', path='/')
+### epythet.tools.published_docs.enable_pages(repo_stub, `*`, branch='gh-pages', path='/', public_site=False)
 
 Enable or update GitHub Pages for a repo. Uses `gh` CLI or GITHUB_TOKEN.
 
@@ -4342,6 +4364,9 @@ function works out of the box if you have `gh` installed and authenticated.
 Returns the API response dict on success, or None when GitHub answers 404 to
 both calls; any other failure raises (409 and 422, “already exists”, go on to
 the update, and raise if that finds nothing).
+
+Raises `PublicSiteNotAllowed`, before changing anything, for a repository that
+is not public, unless `public_site` is true.
 
 ```pycon
 >>> enable_pages('thorwhalen/denote')
@@ -4424,6 +4449,19 @@ Extract the `owner/repo` slug from a local git checkout’s remote URL.
 ```pycon
 >>> repo_url_to_repo_docs_url('https://github.com/i2mint/i2')
 'https://github.com/i2mint/i2/tree/master/docs'
+```
+
+### epythet.tools.published_docs.require_public_site_allowed(repo_stub, `*`, public_site=False, headers=None)
+
+Raise unless a site for this repository may be turned on.
+
+A GitHub Pages site can be read by anybody, also when its repository is private.
+So only a repository that GitHub reports as `public` goes on by itself; a
+private or internal one, or one whose visibility cannot be read, needs
+`public_site=True`.
+
+```pycon
+>>> require_public_site_allowed('o/r', public_site=True)
 ```
 
 
@@ -6708,7 +6746,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-27 17:16 UTC** from commit 43188f0 on branch master, for **epythet 0.2.32** (from pyproject.toml).
+This documentation was built on **2026-12-28 02:49 UTC** from commit 6c49384 on branch master, for **epythet 0.2.33** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -6717,7 +6755,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 43188f0655508709830dcf8625cc7bd3acb2bdb9 |
+| Commit              | 6c493847acf0843ebae7a26864989dccc130c5e6 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -6728,15 +6766,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/epythet                                                                |
-| Run          | 52143264031                                                                   |
+| Run          | 52211944214                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 43188f0655508709830dcf8625cc7bd3acb2bdb9 (in the history of the built commit) |
+| Event commit | 6c493847acf0843ebae7a26864989dccc130c5e6 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.32  |
+| epythet  | 0.2.33  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -6755,14 +6793,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.2.32, the same as the documented version.
+Latest release: 0.2.33, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/epythet && cd epythet
-git checkout 43188f0655508709830dcf8625cc7bd3acb2bdb9
-pip install "epythet==0.2.32"
+git checkout 6c493847acf0843ebae7a26864989dccc130c5e6
+pip install "epythet==0.2.33"
 epythet quickstart . --ignore tests/ scrap/ examples/ ledger/
 ```
 

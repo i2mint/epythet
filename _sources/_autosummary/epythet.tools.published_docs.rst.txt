@@ -30,9 +30,16 @@ epythet.tools.published\_docs
       repo_stubs_for_org
       repo_url_to_docs_url
       repo_url_to_repo_docs_url
+      require_public_site_allowed
       table_url_to_df
       token_user_info
       url_exists
       url_of_urls_csv_to_urls
       verify_repo_access
+   
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      PublicSiteNotAllowed
    

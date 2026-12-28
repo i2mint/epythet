@@ -571,7 +571,8 @@
         <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s2">"gh_pages_branch_exists"</span><span class="p">]:</span>
             <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"GitHub Pages is NOT enabled, but the '</span><span class="si">{</span><span class="n">expected_branch</span><span class="si">}</span><span class="s2">' branch "</span>
-                <span class="s2">"exists. This is the most common issue -- just enable Pages."</span>
+                <span class="s2">"exists. This is the most common issue -- if a public site is wanted, "</span>
+                <span class="s2">"just enable Pages."</span>
             <span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"GitHub Pages is NOT enabled."</span><span class="p">)</span>
@@ -706,6 +707,70 @@
 
 
 
+<div class="viewcode-block" id="PublicSiteNotAllowed">
+<a class="viewcode-back" href="../../../_autosummary/epythet.tools.published_docs.html#epythet.tools.published_docs.PublicSiteNotAllowed">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PublicSiteNotAllowed</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The repository is not known to be public, and no public site was asked for."""</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_why_unreadable</span><span class="p">(</span><span class="n">error</span><span class="p">:</span> <span class="ne">Exception</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""What to show of a failed lookup, never a request header.</span>
+
+<span class="sd">    Only ``gh``'s own words and our "no gh" message are shown as they are: the</span>
+<span class="sd">    text of an HTTP library's error can quote the ``Authorization`` header.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">CalledProcessError</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">error</span><span class="o">.</span><span class="n">stderr</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="ow">or</span> <span class="sa">f</span><span class="s2">"gh exit status </span><span class="si">{</span><span class="n">error</span><span class="o">.</span><span class="n">returncode</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span> <span class="ow">is</span> <span class="ne">OSError</span><span class="p">:</span>  <span class="c1"># raised here: GH_NOT_FOUND_MSG</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">_http_status</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">", HTTP </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">status</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="require_public_site_allowed">
+<a class="viewcode-back" href="../../../_autosummary/epythet.tools.published_docs.html#epythet.tools.published_docs.require_public_site_allowed">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">require_public_site_allowed</span><span class="p">(</span>
+    <span class="n">repo_stub</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">public_site</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">headers</span><span class="p">:</span> <span class="n">Headers</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Raise unless a site for this repository may be turned on.</span>
+
+<span class="sd">    A GitHub Pages site can be read by anybody, also when its repository is private.</span>
+<span class="sd">    So only a repository that GitHub reports as ``public`` goes on by itself; a</span>
+<span class="sd">    private or internal one, or one whose visibility cannot be read, needs</span>
+<span class="sd">    ``public_site=True``.</span>
+
+<span class="sd">    &gt;&gt;&gt; require_public_site_allowed('o/r', public_site=True)</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">public_site</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="n">why</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">_github_api_get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"repos/</span><span class="si">{</span><span class="n">repo_stub</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">)</span>
+        <span class="n">visibility</span> <span class="o">=</span> <span class="p">(</span><span class="n">data</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"visibility"</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># whatever the reason, not knowing is a no</span>
+        <span class="n">visibility</span><span class="p">,</span> <span class="n">why</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">_why_unreadable</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">visibility</span> <span class="o">==</span> <span class="s2">"public"</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="k">if</span> <span class="n">visibility</span><span class="p">:</span>
+        <span class="n">found</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"is </span><span class="si">{</span><span class="n">visibility</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">first</span> <span class="o">=</span> <span class="s2">""</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">found</span> <span class="o">=</span> <span class="s2">"has a visibility that cannot be read"</span>
+        <span class="k">if</span> <span class="n">why</span><span class="p">:</span>
+            <span class="n">found</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">" (</span><span class="si">{</span><span class="n">why</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="n">first</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"Check the repository name, your login (or GITHUB_TOKEN) and your "</span>
+            <span class="s2">"access first. "</span>
+        <span class="p">)</span>
+    <span class="k">raise</span> <span class="n">PublicSiteNotAllowed</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">repo_stub</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">found</span><span class="si">}</span><span class="s2">, and anybody can read a GitHub Pages site. "</span>
+        <span class="sa">f</span><span class="s2">"Nothing was changed. </span><span class="si">{</span><span class="n">first</span><span class="si">}</span><span class="s2">If a public site is wanted, ask for it: "</span>
+        <span class="s2">"--public-site (command line) or public_site=True (Python)."</span>
+    <span class="p">)</span></div>
+
+
+
 <div class="viewcode-block" id="configure_github_pages">
 <a class="viewcode-back" href="../../../_autosummary/epythet.tools.published_docs.html#epythet.tools.published_docs.configure_github_pages">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">configure_github_pages</span><span class="p">(</span>
@@ -716,9 +781,13 @@
     <span class="n">ensure_branch_exists</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">headers</span><span class="p">:</span> <span class="n">HeadersSpec</span> <span class="o">=</span> <span class="n">dflt_headers</span><span class="p">,</span>
     <span class="n">verbose</span><span class="o">=</span><span class="n">DFLT_VERBOSE</span><span class="p">,</span>
+    <span class="n">public_site</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Configure or update GitHub Pages for a repo.</span>
+
+<span class="sd">    Raises ``PublicSiteNotAllowed``, before changing anything, for a repository that</span>
+<span class="sd">    is not public, unless ``public_site`` is true.</span>
 
 <span class="sd">    Example:</span>
 
@@ -728,6 +797,7 @@
     <span class="n">_clog</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">clog</span><span class="p">,</span> <span class="n">verbose</span><span class="p">)</span>
 
     <span class="n">headers</span> <span class="o">=</span> <span class="n">_get_obj</span><span class="p">(</span><span class="n">headers</span><span class="p">)</span>
+    <span class="n">require_public_site_allowed</span><span class="p">(</span><span class="n">repo_stub</span><span class="p">,</span> <span class="n">public_site</span><span class="o">=</span><span class="n">public_site</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">branch_exists</span><span class="p">(</span><span class="n">repo_stub</span><span class="p">,</span> <span class="n">target_branch</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">ensure_branch_exists</span><span class="p">:</span>
@@ -786,6 +856,7 @@
     <span class="o">*</span><span class="p">,</span>
     <span class="n">branch</span><span class="o">=</span><span class="n">DFLT_DOCS_BRANCH</span><span class="p">,</span>
     <span class="n">path</span><span class="o">=</span><span class="n">DFLT_DOCS_FOLDER</span><span class="p">,</span>
+    <span class="n">public_site</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Enable or update GitHub Pages for a repo. Uses ``gh`` CLI or GITHUB_TOKEN.</span>
 
@@ -797,8 +868,12 @@
 <span class="sd">    both calls; any other failure raises (409 and 422, "already exists", go on to</span>
 <span class="sd">    the update, and raise if that finds nothing).</span>
 
+<span class="sd">    Raises ``PublicSiteNotAllowed``, before changing anything, for a repository that</span>
+<span class="sd">    is not public, unless ``public_site`` is true.</span>
+
 <span class="sd">    &gt;&gt;&gt; enable_pages('thorwhalen/denote')  # doctest: +SKIP</span>
 <span class="sd">    """</span>
+    <span class="n">require_public_site_allowed</span><span class="p">(</span><span class="n">repo_stub</span><span class="p">,</span> <span class="n">public_site</span><span class="o">=</span><span class="n">public_site</span><span class="p">)</span>
     <span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"source"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"branch"</span><span class="p">:</span> <span class="n">branch</span><span class="p">,</span> <span class="s2">"path"</span><span class="p">:</span> <span class="n">path</span><span class="p">}}</span>
 
     <span class="c1"># Try POST first (create), fall back to PUT (update), as the publish action does</span>
@@ -941,7 +1016,9 @@
 
 <div class="viewcode-block" id="configure_github_pages_for_repo_stubs">
 <a class="viewcode-back" href="../../../_autosummary/epythet.tools.published_docs.html#epythet.tools.published_docs.configure_github_pages_for_repo_stubs">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">configure_github_pages_for_repo_stubs</span><span class="p">(</span><span class="n">repo_stubs</span><span class="p">:</span> <span class="n">RepoStubs</span> <span class="o">|</span> <span class="n">Org</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">configure_github_pages_for_repo_stubs</span><span class="p">(</span>
+    <span class="n">repo_stubs</span><span class="p">:</span> <span class="n">RepoStubs</span> <span class="o">|</span> <span class="n">Org</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">public_site</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Configure Pages for an iterable of repo stubs, or all repos in an organization.</span>
 
@@ -949,12 +1026,18 @@
 <span class="sd">    ...     configure_github_pages_for_stubs('i2mint')  # doctest: +SKIP</span>
 <span class="sd">    ... )</span>
 
+<span class="sd">    A repository that is not public is left alone (unless ``public_site`` is true)</span>
+<span class="sd">    and yields its ``PublicSiteNotAllowed`` as the result.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">repo_stubs</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
         <span class="n">repo_stubs</span> <span class="o">=</span> <span class="n">repo_stubs_for_org</span><span class="p">(</span><span class="n">repo_stubs</span><span class="p">)</span>
 
     <span class="k">for</span> <span class="n">repo_stub</span> <span class="ow">in</span> <span class="n">repo_stubs</span><span class="p">:</span>
-        <span class="k">yield</span> <span class="n">repo_stub</span><span class="p">,</span> <span class="n">configure_github_pages</span><span class="p">(</span><span class="n">repo_stub</span><span class="p">)</span></div>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">configure_github_pages</span><span class="p">(</span><span class="n">repo_stub</span><span class="p">,</span> <span class="n">public_site</span><span class="o">=</span><span class="n">public_site</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">PublicSiteNotAllowed</span> <span class="k">as</span> <span class="n">refusal</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">refusal</span>
+        <span class="k">yield</span> <span class="n">repo_stub</span><span class="p">,</span> <span class="n">result</span></div>
 
 
 
@@ -1139,7 +1222,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=b26347d8"></script>
+</div><script src="../../../_static/documentation_options.js?v=1b2333be"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

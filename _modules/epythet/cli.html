@@ -357,17 +357,26 @@
 
 <div class="viewcode-block" id="configure_pages">
 <a class="viewcode-back" href="../../_autosummary/epythet.cli.html#epythet.cli.configure_pages">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">configure_pages</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">branch</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"gh-pages"</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"/"</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">configure_pages</span><span class="p">(</span>
+    <span class="n">repo</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">branch</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"gh-pages"</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"/"</span><span class="p">,</span> <span class="n">public_site</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Enable or fix GitHub Pages for a repo. Requires gh CLI or GITHUB_TOKEN.</span>
 
 <span class="sd">    :param repo: GitHub repo as 'owner/repo', or path to a local git checkout.</span>
 <span class="sd">    :param branch: Branch to serve Pages from (default: gh-pages).</span>
 <span class="sd">    :param path: Folder within the branch (default: /).</span>
+<span class="sd">    :param public_site: Go on although the repository is not public (anybody can</span>
+<span class="sd">        read a Pages site).</span>
 <span class="sd">    """</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">epythet.tools.published_docs</span><span class="w"> </span><span class="kn">import</span> <span class="n">enable_pages</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">epythet.tools.published_docs</span><span class="w"> </span><span class="kn">import</span> <span class="n">PublicSiteNotAllowed</span><span class="p">,</span> <span class="n">enable_pages</span>
 
     <span class="n">repo_stub</span> <span class="o">=</span> <span class="n">_resolve_repo_stub</span><span class="p">(</span><span class="n">repo</span><span class="p">)</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="n">enable_pages</span><span class="p">(</span><span class="n">repo_stub</span><span class="p">,</span> <span class="n">branch</span><span class="o">=</span><span class="n">branch</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="n">path</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">enable_pages</span><span class="p">(</span>
+            <span class="n">repo_stub</span><span class="p">,</span> <span class="n">branch</span><span class="o">=</span><span class="n">branch</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="n">path</span><span class="p">,</span> <span class="n">public_site</span><span class="o">=</span><span class="n">public_site</span>
+        <span class="p">)</span>
+    <span class="k">except</span> <span class="n">PublicSiteNotAllowed</span> <span class="k">as</span> <span class="n">refusal</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">refusal</span><span class="p">))</span>
     <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">org</span> <span class="o">=</span> <span class="n">repo_stub</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
         <span class="n">repo_name</span> <span class="o">=</span> <span class="n">repo_stub</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
@@ -376,6 +385,11 @@
     <span class="k">else</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to enable Pages for </span><span class="si">{</span><span class="n">repo_stub</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span></div>
 
+
+
+<span class="c1">#: ``--public-site`` starts with the same letter as ``--path``, which would take</span>
+<span class="c1">#: ``-p`` away from ``--path``; keep it.</span>
+<span class="n">configure_pages</span><span class="o">.</span><span class="n">_cw</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"params"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"path"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"flags"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"-p"</span><span class="p">,</span> <span class="s2">"--path"</span><span class="p">]}}}</span>
 
 
 <div class="viewcode-block" id="ai_artifacts">
@@ -550,7 +564,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=b26347d8"></script>
+</div><script src="../../_static/documentation_options.js?v=1b2333be"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

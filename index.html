@@ -533,6 +533,7 @@ epythet<span class="w"> </span>check-pages<span class="w"> </span>owner/repo
 epythet<span class="w"> </span>configure-pages<span class="w"> </span>owner/repo
 </pre></div>
 </div>
+<p>Anybody can read a GitHub Pages site, also when its repository is private. So for a private or internal repository, or one whose visibility cannot be read, <code class="docutils literal notranslate"><span class="pre">configure-pages</span></code> and <code class="docutils literal notranslate"><span class="pre">enable_pages</span></code> change nothing unless you ask for a public site with <code class="docutils literal notranslate"><span class="pre">--public-site</span></code> (Python: <code class="docutils literal notranslate"><span class="pre">public_site=True</span></code>).</p>
 <p>Or from Python:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">epythet</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_pages_setup</span><span class="p">,</span> <span class="n">enable_pages</span>
 
@@ -552,7 +553,7 @@ epythet<span class="w"> </span>configure-pages<span class="w"> </span>/path/to/m
 environment variable.</p>
 <p>Under the hood, <code class="docutils literal notranslate"><span class="pre">configure-pages</span></code> is just the GitHub Pages REST API — the direct
 <code class="docutils literal notranslate"><span class="pre">gh</span></code> equivalent of <em>Settings &gt; Pages → Branch <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code>, folder <code class="docutils literal notranslate"><span class="pre">/</span> <span class="pre">(root)</span></code> →
-Save</em> is:</p>
+Save</em> is (this call has no visibility check, so read <code class="docutils literal notranslate"><span class="pre">gh</span> <span class="pre">api</span> <span class="pre">repos/owner/repo</span> <span class="pre">--jq</span> <span class="pre">.visibility</span></code> first):</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># POST creates the Pages site (when Pages is not yet enabled — GitHub's default);</span>
 <span class="c1"># use -X PUT instead to change an already-enabled Pages config.</span>
 gh<span class="w"> </span>api<span class="w"> </span>repos/owner/repo/pages<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-f<span class="w"> </span><span class="s1">'source[branch]=gh-pages'</span><span class="w"> </span>-f<span class="w"> </span><span class="s1">'source[path]=/'</span>
@@ -647,7 +648,7 @@ epythet<span class="w"> </span>repair<span class="w"> </span>path/to/pkg<span cl
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-27 17:16 UTC from <a href="https://github.com/i2mint/epythet/commit/43188f0655508709830dcf8625cc7bd3acb2bdb9">43188f0</a> (master) · epythet 0.2.32 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-28 02:49 UTC from <a href="https://github.com/i2mint/epythet/commit/6c493847acf0843ebae7a26864989dccc130c5e6">6c49384</a> (master) · epythet 0.2.33 · <a href="about-this-build.html">about this build</a></p>
         </article>
       </div>
       <footer>
@@ -683,7 +684,7 @@ epythet<span class="w"> </span>repair<span class="w"> </span>path/to/pkg<span cl
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=b26347d8"></script>
+</div><script src="_static/documentation_options.js?v=1b2333be"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

@@ -330,7 +330,7 @@ and writes it to <code class="docutils literal notranslate"><span class="pre">PR
 <tr class="row-odd"><td><p><a class="reference internal" href="#epythet.cli.check_pages" title="epythet.cli.check_pages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_pages</span></code></a>(repo, *[, no_url_check])</p></td>
 <td><p>Diagnose GitHub Pages setup for a repo.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#epythet.cli.configure_pages" title="epythet.cli.configure_pages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">configure_pages</span></code></a>(repo, *[, branch, path])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#epythet.cli.configure_pages" title="epythet.cli.configure_pages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">configure_pages</span></code></a>(repo, *[, branch, path, ...])</p></td>
 <td><p>Enable or fix GitHub Pages for a repo.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#epythet.cli.epythet_cli" title="epythet.cli.epythet_cli"><code class="xref py py-obj docutils literal notranslate"><span class="pre">epythet_cli</span></code></a>([argv])</p></td>
@@ -435,7 +435,7 @@ are <code class="docutils literal notranslate"><span class="pre">null</span></co
 
 <dl class="py function">
 <dt class="sig sig-object py" id="epythet.cli.configure_pages">
-<span class="sig-prename descclassname"><span class="pre">epythet.cli.</span></span><span class="sig-name descname"><span class="pre">configure_pages</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">branch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'gh-pages'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'/'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/epythet/cli.html#configure_pages"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#epythet.cli.configure_pages" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">epythet.cli.</span></span><span class="sig-name descname"><span class="pre">configure_pages</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">branch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'gh-pages'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'/'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">public_site</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/epythet/cli.html#configure_pages"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#epythet.cli.configure_pages" title="Link to this definition">¶</a></dt>
 <dd><p>Enable or fix GitHub Pages for a repo. Requires gh CLI or GITHUB_TOKEN.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -443,6 +443,8 @@ are <code class="docutils literal notranslate"><span class="pre">null</span></co
 <li><p><strong>repo</strong> – GitHub repo as ‘owner/repo’, or path to a local git checkout.</p></li>
 <li><p><strong>branch</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Branch to serve Pages from (default: gh-pages).</p></li>
 <li><p><strong>path</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Folder within the branch (default: /).</p></li>
+<li><p><strong>public_site</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Go on although the repository is not public (anybody can
+read a Pages site).</p></li>
 </ul>
 </dd>
 </dl>
@@ -554,7 +556,7 @@ default”; each value may itself be comma-separated.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=b26347d8"></script>
+</div><script src="../_static/documentation_options.js?v=1b2333be"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

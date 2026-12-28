@@ -210,6 +210,8 @@ epythet check-pages owner/repo
 epythet configure-pages owner/repo
 ```
 
+Anybody can read a GitHub Pages site, also when its repository is private. So for a private or internal repository, or one whose visibility cannot be read, `configure-pages` and `enable_pages` change nothing unless you ask for a public site with `--public-site` (Python: `public_site=True`).
+
 Or from Python:
 
 ```python
@@ -234,7 +236,7 @@ environment variable.
 
 Under the hood, `configure-pages` is just the GitHub Pages REST API — the direct
 `gh` equivalent of *Settings > Pages → Branch `gh-pages`, folder `/ (root)` →
-Save* is:
+Save* is (this call has no visibility check, so read `gh api repos/owner/repo --jq .visibility` first):
 
 ```bash
 # POST creates the Pages site (when Pages is not yet enabled — GitHub's default);

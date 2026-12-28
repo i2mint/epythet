@@ -24,10 +24,10 @@ Elements for a tool to setup docs and check if docs are published, and if not, w
 | `clog`(condition, \*args, \*\*kwargs)                                                              |                                                                                                                                                                                                                                          |
 | [`commit_data`](#epythet.tools.published_docs.commit_data)(repo_stub, branch, \*[, headers])     | Retrieves data about the latest commit on a branch of a GitHub repository.                                                                                                                                                               |
 | [`configure_github_pages`](#epythet.tools.published_docs.configure_github_pages)(repo_stub, \*[, ...])      | Configure or update GitHub Pages for a repo.                                                                                                                                                                                             |
-| [`configure_github_pages_for_repo_stubs`](#epythet.tools.published_docs.configure_github_pages_for_repo_stubs)(repo_stubs) | Configure Pages for an iterable of repo stubs, or all repos in an organization.                                                                                                                                                          |
+| [`configure_github_pages_for_repo_stubs`](#epythet.tools.published_docs.configure_github_pages_for_repo_stubs)(...[, ...]) | Configure Pages for an iterable of repo stubs, or all repos in an organization.                                                                                                                                                          |
 | [`default_branch_and_commit_sha`](#epythet.tools.published_docs.default_branch_and_commit_sha)(repo_stub, \*)      | Retrieves the default branch and current commit SHA for a given GitHub repository.                                                                                                                                                       |
 | `dflt_headers`([token])                                                                            |                                                                                                                                                                                                                                          |
-| [`enable_pages`](#epythet.tools.published_docs.enable_pages)(repo_stub, \*[, branch, path])       | Enable or update GitHub Pages for a repo.                                                                                                                                                                                                |
+| [`enable_pages`](#epythet.tools.published_docs.enable_pages)(repo_stub, \*[, branch, path, ...])  | Enable or update GitHub Pages for a repo.                                                                                                                                                                                                |
 | [`ensure_branch`](#epythet.tools.published_docs.ensure_branch)(repo_stub, \*, branch[, ...])       | Ensures a branch exists.                                                                                                                                                                                                                 |
 | [`github_org_and_repo`](#epythet.tools.published_docs.github_org_and_repo)(github_url)                   |                                                                                                                                                                                                                                          |
 | `github_token`([env_var])                                                                          |                                                                                                                                                                                                                                          |
@@ -40,11 +40,23 @@ Elements for a tool to setup docs and check if docs are published, and if not, w
 | `repo_stubs_for_org`(org)                                                                          |                                                                                                                                                                                                                                          |
 | [`repo_url_to_docs_url`](#epythet.tools.published_docs.repo_url_to_docs_url)(repo_url)                    |                                                                                                                                                                                                                                          |
 | [`repo_url_to_repo_docs_url`](#epythet.tools.published_docs.repo_url_to_repo_docs_url)(repo_url)               |                                                                                                                                                                                                                                          |
+| [`require_public_site_allowed`](#epythet.tools.published_docs.require_public_site_allowed)(repo_stub, \*[, ...]) | Raise unless a site for this repository may be turned on.                                                                                                                                                                                |
 | `table_url_to_df`(url)                                                                             |                                                                                                                                                                                                                                          |
 | `token_user_info`([token, verbose])                                                                |                                                                                                                                                                                                                                          |
 | `url_exists`(url)                                                                                  |                                                                                                                                                                                                                                          |
 | `url_of_urls_csv_to_urls`(url[, url_column])                                                       |                                                                                                                                                                                                                                          |
 | `verify_repo_access`(repo_stub, \*[, verbose])                                                     |                                                                                                                                                                                                                                          |
+
+### Exceptions
+
+| [`PublicSiteNotAllowed`](#epythet.tools.published_docs.PublicSiteNotAllowed)   | The repository is not known to be public, and no public site was asked for.   |
+|-------------------------------------------------------------------------|-------------------------------------------------------------------------------|
+
+### *exception* epythet.tools.published_docs.PublicSiteNotAllowed
+
+Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#RuntimeError)
+
+The repository is not known to be public, and no public site was asked for.
 
 ### epythet.tools.published_docs.branch_exists(repo_stub, branch, \*, headers=<function dflt_headers>, verbose=True)
 
@@ -92,9 +104,12 @@ Retrieves data about the latest commit on a branch of a GitHub repository.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### epythet.tools.published_docs.configure_github_pages(repo_stub, \*, target_branch='gh-pages', folder='/', ensure_branch_exists=True, headers=<function dflt_headers>, verbose=True)
+### epythet.tools.published_docs.configure_github_pages(repo_stub, \*, target_branch='gh-pages', folder='/', ensure_branch_exists=True, headers=<function dflt_headers>, verbose=True, public_site=False)
 
 Configure or update GitHub Pages for a repo.
+
+Raises `PublicSiteNotAllowed`, before changing anything, for a repository that
+is not public, unless `public_site` is true.
 
 ### Example
 
@@ -102,7 +117,7 @@ Configure or update GitHub Pages for a repo.
 >>> configure_github_pages('i2mint/epythet')
 ```
 
-### epythet.tools.published_docs.configure_github_pages_for_repo_stubs(repo_stubs)
+### epythet.tools.published_docs.configure_github_pages_for_repo_stubs(repo_stubs, `*`, public_site=False)
 
 Configure Pages for an iterable of repo stubs, or all repos in an organization.
 
@@ -111,6 +126,9 @@ Configure Pages for an iterable of repo stubs, or all repos in an organization.
 ...     configure_github_pages_for_stubs('i2mint')
 ... )
 ```
+
+A repository that is not public is left alone (unless `public_site` is true)
+and yields its `PublicSiteNotAllowed` as the result.
 
 ### epythet.tools.published_docs.default_branch_and_commit_sha(repo_stub, \*, headers=<function dflt_headers>)
 
@@ -124,7 +142,7 @@ Retrieves the default branch and current commit SHA for a given GitHub repositor
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### epythet.tools.published_docs.enable_pages(repo_stub, `*`, branch='gh-pages', path='/')
+### epythet.tools.published_docs.enable_pages(repo_stub, `*`, branch='gh-pages', path='/', public_site=False)
 
 Enable or update GitHub Pages for a repo. Uses `gh` CLI or GITHUB_TOKEN.
 
@@ -135,6 +153,9 @@ function works out of the box if you have `gh` installed and authenticated.
 Returns the API response dict on success, or None when GitHub answers 404 to
 both calls; any other failure raises (409 and 422, “already exists”, go on to
 the update, and raise if that finds nothing).
+
+Raises `PublicSiteNotAllowed`, before changing anything, for a repository that
+is not public, unless `public_site` is true.
 
 ```pycon
 >>> enable_pages('thorwhalen/denote')
@@ -217,4 +238,17 @@ Extract the `owner/repo` slug from a local git checkout’s remote URL.
 ```pycon
 >>> repo_url_to_repo_docs_url('https://github.com/i2mint/i2')
 'https://github.com/i2mint/i2/tree/master/docs'
+```
+
+### epythet.tools.published_docs.require_public_site_allowed(repo_stub, `*`, public_site=False, headers=None)
+
+Raise unless a site for this repository may be turned on.
+
+A GitHub Pages site can be read by anybody, also when its repository is private.
+So only a repository that GitHub reports as `public` goes on by itself; a
+private or internal one, or one whose visibility cannot be read, needs
+`public_site=True`.
+
+```pycon
+>>> require_public_site_allowed('o/r', public_site=True)
 ```

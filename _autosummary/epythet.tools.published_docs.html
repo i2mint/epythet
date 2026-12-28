@@ -329,7 +329,7 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#epythet.tools.published_docs.configure_github_pages" title="epythet.tools.published_docs.configure_github_pages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">configure_github_pages</span></code></a>(repo_stub, *[, ...])</p></td>
 <td><p>Configure or update GitHub Pages for a repo.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#epythet.tools.published_docs.configure_github_pages_for_repo_stubs" title="epythet.tools.published_docs.configure_github_pages_for_repo_stubs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">configure_github_pages_for_repo_stubs</span></code></a>(repo_stubs)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#epythet.tools.published_docs.configure_github_pages_for_repo_stubs" title="epythet.tools.published_docs.configure_github_pages_for_repo_stubs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">configure_github_pages_for_repo_stubs</span></code></a>(...[, ...])</p></td>
 <td><p>Configure Pages for an iterable of repo stubs, or all repos in an organization.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#epythet.tools.published_docs.default_branch_and_commit_sha" title="epythet.tools.published_docs.default_branch_and_commit_sha"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_branch_and_commit_sha</span></code></a>(repo_stub, *)</p></td>
@@ -338,7 +338,7 @@
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">dflt_headers</span></code>([token])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#epythet.tools.published_docs.enable_pages" title="epythet.tools.published_docs.enable_pages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">enable_pages</span></code></a>(repo_stub, *[, branch, path])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#epythet.tools.published_docs.enable_pages" title="epythet.tools.published_docs.enable_pages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">enable_pages</span></code></a>(repo_stub, *[, branch, path, ...])</p></td>
 <td><p>Enable or update GitHub Pages for a repo.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#epythet.tools.published_docs.ensure_branch" title="epythet.tools.published_docs.ensure_branch"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_branch</span></code></a>(repo_stub, *, branch[, ...])</p></td>
@@ -377,24 +377,44 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#epythet.tools.published_docs.repo_url_to_repo_docs_url" title="epythet.tools.published_docs.repo_url_to_repo_docs_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">repo_url_to_repo_docs_url</span></code></a>(repo_url)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">table_url_to_df</span></code>(url)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#epythet.tools.published_docs.require_public_site_allowed" title="epythet.tools.published_docs.require_public_site_allowed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">require_public_site_allowed</span></code></a>(repo_stub, *[, ...])</p></td>
+<td><p>Raise unless a site for this repository may be turned on.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">table_url_to_df</span></code>(url)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">token_user_info</span></code>([token, verbose])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">token_user_info</span></code>([token, verbose])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">url_exists</span></code>(url)</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">url_exists</span></code>(url)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">url_of_urls_csv_to_urls</span></code>(url[, url_column])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">url_of_urls_csv_to_urls</span></code>(url[, url_column])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">verify_repo_access</span></code>(repo_stub, *[, verbose])</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">verify_repo_access</span></code>(repo_stub, *[, verbose])</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p class="rubric">Exceptions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#epythet.tools.published_docs.PublicSiteNotAllowed" title="epythet.tools.published_docs.PublicSiteNotAllowed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PublicSiteNotAllowed</span></code></a></p></td>
+<td><p>The repository is not known to be public, and no public site was asked for.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py exception">
+<dt class="sig sig-object py" id="epythet.tools.published_docs.PublicSiteNotAllowed">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">epythet.tools.published_docs.</span></span><span class="sig-name descname"><span class="pre">PublicSiteNotAllowed</span></span><a class="reference internal" href="../_modules/epythet/tools/published_docs.html#PublicSiteNotAllowed"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#epythet.tools.published_docs.PublicSiteNotAllowed" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeError</span></code></a></p>
+<p>The repository is not known to be public, and no public site was asked for.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="epythet.tools.published_docs.branch_exists">
 <span class="sig-prename descclassname"><span class="pre">epythet.tools.published_docs.</span></span><span class="sig-name descname"><span class="pre">branch_exists</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo_stub</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">branch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">dflt_headers&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/epythet/tools/published_docs.html#branch_exists"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#epythet.tools.published_docs.branch_exists" title="Link to this definition">¶</a></dt>
@@ -453,8 +473,10 @@
 
 <dl class="py function">
 <dt class="sig sig-object py" id="epythet.tools.published_docs.configure_github_pages">
-<span class="sig-prename descclassname"><span class="pre">epythet.tools.published_docs.</span></span><span class="sig-name descname"><span class="pre">configure_github_pages</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo_stub</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_branch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'gh-pages'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">folder</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'/'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ensure_branch_exists</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">dflt_headers&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/epythet/tools/published_docs.html#configure_github_pages"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#epythet.tools.published_docs.configure_github_pages" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">epythet.tools.published_docs.</span></span><span class="sig-name descname"><span class="pre">configure_github_pages</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo_stub</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_branch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'gh-pages'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">folder</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'/'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ensure_branch_exists</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">dflt_headers&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">public_site</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/epythet/tools/published_docs.html#configure_github_pages"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#epythet.tools.published_docs.configure_github_pages" title="Link to this definition">¶</a></dt>
 <dd><p>Configure or update GitHub Pages for a repo.</p>
+<p>Raises <code class="docutils literal notranslate"><span class="pre">PublicSiteNotAllowed</span></code>, before changing anything, for a repository that
+is not public, unless <code class="docutils literal notranslate"><span class="pre">public_site</span></code> is true.</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">configure_github_pages</span><span class="p">(</span><span class="s1">'i2mint/epythet'</span><span class="p">)</span>
 </pre></div>
@@ -465,13 +487,15 @@
 
 <dl class="py function">
 <dt class="sig sig-object py" id="epythet.tools.published_docs.configure_github_pages_for_repo_stubs">
-<span class="sig-prename descclassname"><span class="pre">epythet.tools.published_docs.</span></span><span class="sig-name descname"><span class="pre">configure_github_pages_for_repo_stubs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo_stubs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/epythet/tools/published_docs.html#configure_github_pages_for_repo_stubs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#epythet.tools.published_docs.configure_github_pages_for_repo_stubs" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">epythet.tools.published_docs.</span></span><span class="sig-name descname"><span class="pre">configure_github_pages_for_repo_stubs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo_stubs</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">public_site</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/epythet/tools/published_docs.html#configure_github_pages_for_repo_stubs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#epythet.tools.published_docs.configure_github_pages_for_repo_stubs" title="Link to this definition">¶</a></dt>
 <dd><p>Configure Pages for an iterable of repo stubs, or all repos in an organization.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">repo_pages_status</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="n">configure_github_pages_for_stubs</span><span class="p">(</span><span class="s1">'i2mint'</span><span class="p">)</span>
 <span class="gp">... </span><span class="p">)</span>
 </pre></div>
 </div>
+<p>A repository that is not public is left alone (unless <code class="docutils literal notranslate"><span class="pre">public_site</span></code> is true)
+and yields its <code class="docutils literal notranslate"><span class="pre">PublicSiteNotAllowed</span></code> as the result.</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -498,7 +522,7 @@
 
 <dl class="py function">
 <dt class="sig sig-object py" id="epythet.tools.published_docs.enable_pages">
-<span class="sig-prename descclassname"><span class="pre">epythet.tools.published_docs.</span></span><span class="sig-name descname"><span class="pre">enable_pages</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo_stub</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">branch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'gh-pages'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'/'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/epythet/tools/published_docs.html#enable_pages"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#epythet.tools.published_docs.enable_pages" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">epythet.tools.published_docs.</span></span><span class="sig-name descname"><span class="pre">enable_pages</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo_stub</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">branch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'gh-pages'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'/'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">public_site</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/epythet/tools/published_docs.html#enable_pages"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#epythet.tools.published_docs.enable_pages" title="Link to this definition">¶</a></dt>
 <dd><p>Enable or update GitHub Pages for a repo. Uses <code class="docutils literal notranslate"><span class="pre">gh</span></code> CLI or GITHUB_TOKEN.</p>
 <p>This is the recommended way to programmatically set up Pages.  Unlike
 <code class="docutils literal notranslate"><span class="pre">configure_github_pages</span></code> (which requires <code class="docutils literal notranslate"><span class="pre">requests</span></code> and a token), this
@@ -506,9 +530,13 @@ function works out of the box if you have <code class="docutils literal notransl
 <p>Returns the API response dict on success, or None when GitHub answers 404 to
 both calls; any other failure raises (409 and 422, “already exists”, go on to
 the update, and raise if that finds nothing).</p>
+<p>Raises <code class="docutils literal notranslate"><span class="pre">PublicSiteNotAllowed</span></code>, before changing anything, for a repository that
+is not public, unless <code class="docutils literal notranslate"><span class="pre">public_site</span></code> is true.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">enable_pages</span><span class="p">(</span><span class="s1">'thorwhalen/denote'</span><span class="p">)</span>
 </pre></div>
 </div>
+<dl class="field-list simple">
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -615,6 +643,21 @@ a csv where this table can be downloaded from.</p></li>
 </div>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="epythet.tools.published_docs.require_public_site_allowed">
+<span class="sig-prename descclassname"><span class="pre">epythet.tools.published_docs.</span></span><span class="sig-name descname"><span class="pre">require_public_site_allowed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo_stub</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">public_site</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/epythet/tools/published_docs.html#require_public_site_allowed"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#epythet.tools.published_docs.require_public_site_allowed" title="Link to this definition">¶</a></dt>
+<dd><p>Raise unless a site for this repository may be turned on.</p>
+<p>A GitHub Pages site can be read by anybody, also when its repository is private.
+So only a repository that GitHub reports as <code class="docutils literal notranslate"><span class="pre">public</span></code> goes on by itself; a
+private or internal one, or one whose visibility cannot be read, needs
+<code class="docutils literal notranslate"><span class="pre">public_site=True</span></code>.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">require_public_site_allowed</span><span class="p">(</span><span class="s1">'o/r'</span><span class="p">,</span> <span class="n">public_site</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
 </section>
 
         </article>
@@ -669,6 +712,7 @@ a csv where this table can be downloaded from.</p></li>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">epythet.tools.published_docs</a><ul>
+<li><a class="reference internal" href="#epythet.tools.published_docs.PublicSiteNotAllowed"><code class="docutils literal notranslate"><span class="pre">PublicSiteNotAllowed</span></code></a></li>
 <li><a class="reference internal" href="#epythet.tools.published_docs.branch_exists"><code class="docutils literal notranslate"><span class="pre">branch_exists()</span></code></a></li>
 <li><a class="reference internal" href="#epythet.tools.published_docs.check_pages_setup"><code class="docutils literal notranslate"><span class="pre">check_pages_setup()</span></code></a></li>
 <li><a class="reference internal" href="#epythet.tools.published_docs.check_token_scopes"><code class="docutils literal notranslate"><span class="pre">check_token_scopes()</span></code></a></li>
@@ -685,6 +729,7 @@ a csv where this table can be downloaded from.</p></li>
 <li><a class="reference internal" href="#epythet.tools.published_docs.repo_stub_from_local_dir"><code class="docutils literal notranslate"><span class="pre">repo_stub_from_local_dir()</span></code></a></li>
 <li><a class="reference internal" href="#epythet.tools.published_docs.repo_url_to_docs_url"><code class="docutils literal notranslate"><span class="pre">repo_url_to_docs_url()</span></code></a></li>
 <li><a class="reference internal" href="#epythet.tools.published_docs.repo_url_to_repo_docs_url"><code class="docutils literal notranslate"><span class="pre">repo_url_to_repo_docs_url()</span></code></a></li>
+<li><a class="reference internal" href="#epythet.tools.published_docs.require_public_site_allowed"><code class="docutils literal notranslate"><span class="pre">require_public_site_allowed()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -696,7 +741,7 @@ a csv where this table can be downloaded from.</p></li>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=b26347d8"></script>
+</div><script src="../_static/documentation_options.js?v=1b2333be"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

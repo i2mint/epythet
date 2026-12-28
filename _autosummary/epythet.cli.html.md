@@ -16,14 +16,14 @@ and writes it to `PROJECT_DIR/docsrc/_build/html`.
 
 ### Functions
 
-| [`ai_artifacts`](#epythet.cli.ai_artifacts)(project_dir, \*[, format])   | List the AI agent artifacts a project ships (skills, subagents, instruction files).   |
-|--------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
-| [`build_info`](#epythet.cli.build_info)(project_dir, \*[, no_pypi])    | Print the build provenance record for a project as JSON.                              |
-| [`check_pages`](#epythet.cli.check_pages)(repo, \*[, no_url_check])     | Diagnose GitHub Pages setup for a repo.                                               |
-| [`configure_pages`](#epythet.cli.configure_pages)(repo, \*[, branch, path]) | Enable or fix GitHub Pages for a repo.                                                |
-| [`epythet_cli`](#epythet.cli.epythet_cli)([argv])                       | Entry point for the `epythet` console script.                                         |
-| [`mk_epythet_parser`](#epythet.cli.mk_epythet_parser)(\*\*parser_kwargs)      | The full `epythet` parser: the flat commands, the tool commands, the `ledger` group.  |
-| [`quickstart`](#epythet.cli.quickstart)(project_dir, \*[, ignore])     | Scaffold docsrc and build the HTML documentation in one go.                           |
+| [`ai_artifacts`](#epythet.cli.ai_artifacts)(project_dir, \*[, format])        | List the AI agent artifacts a project ships (skills, subagents, instruction files).   |
+|-------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+| [`build_info`](#epythet.cli.build_info)(project_dir, \*[, no_pypi])         | Print the build provenance record for a project as JSON.                              |
+| [`check_pages`](#epythet.cli.check_pages)(repo, \*[, no_url_check])          | Diagnose GitHub Pages setup for a repo.                                               |
+| [`configure_pages`](#epythet.cli.configure_pages)(repo, \*[, branch, path, ...]) | Enable or fix GitHub Pages for a repo.                                                |
+| [`epythet_cli`](#epythet.cli.epythet_cli)([argv])                            | Entry point for the `epythet` console script.                                         |
+| [`mk_epythet_parser`](#epythet.cli.mk_epythet_parser)(\*\*parser_kwargs)           | The full `epythet` parser: the flat commands, the tool commands, the `ledger` group.  |
+| [`quickstart`](#epythet.cli.quickstart)(project_dir, \*[, ignore])          | Scaffold docsrc and build the HTML documentation in one go.                           |
 
 ### epythet.cli.COMMANDS *= [<function make_docsrc>, <function make_autodocs>, <function make>, <function quickstart>, <function check_pages>, <function configure_pages>, <function validate>, <function ai_artifacts>, <function ai_readme_check>, <function build_info>]*
 
@@ -85,7 +85,7 @@ Diagnose GitHub Pages setup for a repo.
   * **repo** – GitHub repo as ‘owner/repo’, or path to a local git checkout.
   * **no_url_check** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Skip checking if the docs URL actually responds.
 
-### epythet.cli.configure_pages(repo, `*`, branch='gh-pages', path='/')
+### epythet.cli.configure_pages(repo, `*`, branch='gh-pages', path='/', public_site=False)
 
 Enable or fix GitHub Pages for a repo. Requires gh CLI or GITHUB_TOKEN.
 
@@ -93,6 +93,8 @@ Enable or fix GitHub Pages for a repo. Requires gh CLI or GITHUB_TOKEN.
   * **repo** – GitHub repo as ‘owner/repo’, or path to a local git checkout.
   * **branch** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Branch to serve Pages from (default: gh-pages).
   * **path** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Folder within the branch (default: /).
+  * **public_site** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Go on although the repository is not public (anybody can
+    read a Pages site).
 
 ### epythet.cli.epythet_cli(argv=None)
 
