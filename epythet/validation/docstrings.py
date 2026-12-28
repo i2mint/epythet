@@ -173,26 +173,37 @@ def is_ignored(
     also absent from the lint, coverage and repair results.
 
     ``path`` is the file as seen from the project root and ``location`` where it
-    is on disk. A token that is an absolute path matches from the start of
-    ``location`` (symlinks resolved on both sides).
+    is on disk. A token that is an absolute path inside the project also matches
+    from the start of ``location``, with and without symlinks resolved. Any
+    other token (``/tests/``, say) is only ever a fragment of ``path``.
 
     >>> is_ignored("/p/pkg/tests/test_x.py", ["tests/"]), is_ignored("/p/pkg/x.py", ["tests/"])
     (True, False)
     """
-    posix = Path(path).as_posix()
-    full = None if location is None else Path(location).resolve().as_posix()
+    path = Path(path)
+    posix = path.as_posix()
+    if any(token in posix for token in ignore):
+        return True
+    if location is None or path.is_absolute():
+        return False
+    location = Path(os.path.abspath(location))
+    root = location.parents[len(path.parts) - 1]
+    spellings = (os.path.abspath, os.path.realpath)
+    files = {Path(spell(location)).as_posix() for spell in spellings}
+    roots = {Path(spell(root)).as_posix().rstrip("/") + "/" for spell in spellings}
 
-    def matches(token):
-        if token in posix:
-            return True
-        if full is None or not os.path.isabs(token):
+    def under(token):
+        if not os.path.isabs(token):
             return False
-        real = Path(os.path.realpath(token)).as_posix()
-        if token.endswith(("/", os.sep)):
-            real = real.rstrip("/") + "/"
-        return full.startswith(real)
+        end = "/" if token.endswith(("/", os.sep)) else ""
+        for spell in spellings:
+            prefix = Path(spell(token)).as_posix().rstrip("/") + end
+            inside = any(prefix.startswith(r) and prefix != r for r in roots)
+            if inside and any(f.startswith(prefix) for f in files):
+                return True
+        return False
 
-    return any(matches(token) for token in ignore)
+    return any(under(token) for token in ignore)
 
 
 def iter_python_files(

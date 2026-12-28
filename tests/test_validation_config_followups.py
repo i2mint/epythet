@@ -5,7 +5,7 @@ from fnmatch import fnmatch
 import pytest
 
 from epythet.config import ConfigError, load_config
-from epythet.confgen import sphinx_settings
+from epythet.confgen import _autoapi_ignore, sphinx_settings
 from epythet.repair import _files_under
 from epythet.validation import core
 from epythet.validation.build import _tool_settings
@@ -129,3 +129,67 @@ def test_the_site_build_keeps_the_pages_of_a_project_under_an_ignored_name(tmp_p
 
     assert not ignored(root / "pkg" / "__init__.py")
     assert ignored(root / "pkg" / "tests" / "__init__.py")
+
+
+@pytest.mark.parametrize(
+    "ignore", [["pkg/tests/,scrap/"], [" pkg/tests/ ", ""], "pkg/tests/"]
+)
+def test_repair_reads_ignore_as_validate_does(tmp_path, ignore):
+    _, files = _files_under(_project(tmp_path), ignore=ignore)
+    assert [p.parent.name for p in files] == ["pkg"]
+
+
+def test_a_file_symlinked_into_an_ignored_folder_stays_ignored(tmp_path):
+    root = _project(tmp_path / "proj")
+    shared = tmp_path / "shared.py"
+    shared.write_text('"""Shared."""\n')
+    link = root / "pkg" / "tests" / "link.py"
+    try:
+        link.symlink_to(shared)
+    except OSError:
+        pytest.skip("no symlinks here")
+    absolute = f"{root.as_posix()}/pkg/tests/"
+    assert is_ignored("pkg/tests/link.py", [absolute], location=link)
+
+
+def test_a_folder_the_checkout_sits_in_does_not_ignore_the_project(tmp_path):
+    root = _project(tmp_path / "src" / "proj")
+    above = f"{(tmp_path / 'src').resolve().as_posix()}/"
+    for token in (above, f"{root.resolve().as_posix()}/"):
+        assert not is_ignored(
+            "pkg/__init__.py", [token], location=root / "pkg" / "__init__.py"
+        )
+
+
+def test_lint_findings_under_an_absolute_pattern_are_dropped(tmp_path, monkeypatch):
+    from epythet.validation import lint
+    from epythet.validation.model import Finding
+
+    root = _project(tmp_path)
+
+    def runner(package_dir, **kwargs):
+        found = [
+            Finding(rule="x", level=0, severity="info", message="m", file=f)
+            for f in ("pkg/__init__.py", "pkg/tests/__init__.py")
+        ]
+        return found, []
+
+    monkeypatch.setattr(lint, "run_ruff", runner)
+    monkeypatch.setattr(lint, "run_pydoclint", lambda *a, **k: ([], []))
+    findings, _ = lint.run_lint_level(
+        root / "pkg",
+        project_dir=root,
+        ignore=[f"{root.resolve().as_posix()}/pkg/tests/"],
+    )
+    assert [f.file for f in findings] == ["pkg/__init__.py"]
+
+
+def test_a_nonsense_tool_key_is_a_note_not_a_crash(tmp_path):
+    (tmp_path / "pyproject.toml").write_text("tool = 5\n")
+    assert _tool_settings(tmp_path)[1]
+
+
+def test_the_autoapi_globs_are_normalised(tmp_path):
+    spelled = f"{tmp_path.as_posix()}/tests/docs/.."
+    (pattern,) = _autoapi_ignore(["tests/"], spelled)
+    assert "/.." not in pattern

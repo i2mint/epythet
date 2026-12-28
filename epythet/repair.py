@@ -653,8 +653,11 @@ def _write_source(path: Path, text: str, *, newline: str, bom: bool) -> None:
 
 def _files_under(path: Path, *, ignore: Iterable[str]) -> tuple[Path, list[Path]]:
     """``(project_dir, files)`` for a file, a package directory or a project root."""
+    from epythet.config import split_ignore
     from epythet.validation.core import resolve_package
     from epythet.validation.docstrings import is_ignored
+
+    ignore = split_ignore(ignore)  # comma lists and blanks, as validate reads them
 
     path = Path(path).expanduser().resolve()
     if path.is_file():

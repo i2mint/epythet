@@ -76,7 +76,14 @@ def _tool_settings(project_dir: Path) -> tuple[dict, str | None]:
             if not (project_dir / "setup.cfg").is_file():
                 return {}, unread  # nothing else to read: the defaults
         return _read_raw_config(project_dir), unread
-    except (ConfigError, OSError, ValueError, ConfigParserError) as e:
+    except (
+        ConfigError,
+        OSError,
+        ValueError,
+        TypeError,  # and AttributeError: a key of the wrong kind, e.g. ``tool = 5``
+        AttributeError,
+        ConfigParserError,
+    ) as e:
         return {}, f"{type(e).__name__}: {e}"
 
 
