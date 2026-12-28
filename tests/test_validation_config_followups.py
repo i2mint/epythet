@@ -9,6 +9,7 @@ from epythet.confgen import sphinx_settings
 from epythet.repair import _files_under
 from epythet.validation import core
 from epythet.validation.build import _tool_settings
+from epythet.validation.docstrings import is_ignored
 
 
 def _project(root, tool="", *, project_table=True):
@@ -21,10 +22,50 @@ def _project(root, tool="", *, project_table=True):
     return root
 
 
-def test_an_absolute_pattern_inside_the_project_still_matches(tmp_path):
-    root = _project(tmp_path)
-    ignore, problem = core._ignore_for(root, [f"{root.resolve().as_posix()}/pkg/tests/"])
-    assert (ignore, problem) == (("pkg/tests/",), None)
+def test_an_absolute_pattern_matches_only_what_is_under_it(tmp_path):
+    root = _project(tmp_path / "[proj]")
+    for folder in (root / "tests", root / "pkg" / "contests"):
+        folder.mkdir()
+        (folder / "__init__.py").write_text('"""A module."""\n')
+    absolute = f"{root.resolve().as_posix()}/tests/"
+
+    def ignored(relative):
+        return is_ignored(relative, [absolute], location=root / relative)
+
+    assert ignored("tests/__init__.py")
+    assert not ignored("pkg/tests/__init__.py")
+    assert not ignored("pkg/contests/__init__.py")
+
+
+def test_an_absolute_pattern_applies_to_repair_and_through_a_symlink(tmp_path):
+    root = _project(tmp_path / "real")
+    link = tmp_path / "link"
+    try:
+        link.symlink_to(root, target_is_directory=True)
+    except OSError:
+        pytest.skip("no symlinks here")
+    for base in (root, link):
+        _, files = _files_under(root, ignore=[f"{base.as_posix()}/pkg/tests/"])
+        assert [p.parent.name for p in files] == ["pkg"]
+
+
+def test_a_pyproject_with_nothing_for_epythet_gets_no_note(tmp_path):
+    (tmp_path / "pyproject.toml").write_text("[tool.black]\n")
+    assert _tool_settings(tmp_path) == ({}, None)
+
+
+def test_a_bypassed_tool_table_is_reported_beside_a_setup_cfg(tmp_path):
+    (tmp_path / "pyproject.toml").write_text('[tool.epythet]\nignore = ["x/"]\n')
+    (tmp_path / "setup.cfg").write_text("[metadata]\nname = pkg\n")
+    settings, problem = _tool_settings(tmp_path)
+    assert settings["name"] == "pkg" and "[project]" in problem
+
+
+def test_a_file_in_site_packages_configures_nothing(tmp_path):
+    site = tmp_path / "site-packages"
+    site.mkdir()
+    (site / "pyproject.toml").write_text('[project]\nname = "stray"\n')
+    assert _tool_settings(site) == ({}, None)
 
 
 def test_a_folder_without_configuration_gets_no_note(tmp_path):
@@ -38,7 +79,7 @@ def test_a_tool_table_without_a_project_table_is_reported(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "setting", ["ignore = 5", "ignore_extra = [1]", "docs_dir = 5"]
+    "setting", ["ignore = 5", "ignore_extra = [1]", "docs_dir = 5", "package_dir = 5"]
 )
 def test_a_wrongly_typed_setting_is_a_config_error(tmp_path, setting):
     root = _project(tmp_path, setting)
@@ -74,12 +115,13 @@ def test_repair_of_a_plain_folder_applies_ignore(tmp_path):
     (tmp_path / "scrap").mkdir()
     (tmp_path / "scrap" / "drop.py").write_text("x = 1\n")
     for ignore in (["scrap/"], [f"{tmp_path.resolve().as_posix()}/scrap/"]):
+        # (both forms reach the plain-folder matching)
         _, files = _files_under(tmp_path, ignore=ignore)
         assert [p.name for p in files] == ["keep.py"]
 
 
 def test_the_site_build_keeps_the_pages_of_a_project_under_an_ignored_name(tmp_path):
-    root = _project(tmp_path / "tests" / "here", 'api_generator = "autoapi"')
+    root = _project(tmp_path / "[x]" / "tests" / "here", 'api_generator = "autoapi"')
     patterns = sphinx_settings(load_config(root))["autoapi_ignore"]
 
     def ignored(path):

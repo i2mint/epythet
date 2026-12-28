@@ -54,18 +54,29 @@ def _tool_settings(project_dir: Path) -> tuple[dict, str | None]:
     """The ``[tool.epythet]`` keys a project sets, and why they could not be read
     (``({}, reason)``): validation checks what the site build would use.
     """
+    import tomllib
     from configparser import Error as ConfigParserError
 
     from epythet.config import ConfigError, _read_raw_config
 
     project_dir = Path(project_dir)
-    if not any((project_dir / m).is_file() for m in ("pyproject.toml", "setup.cfg")):
-        return {}, None  # nothing configured: the defaults
+    if project_dir.name in ("site-packages", "dist-packages"):
+        return {}, None  # a stray file there configures no installed package
+    pyproject = project_dir / "pyproject.toml"
+    unread = None
     try:
-        return _read_raw_config(project_dir), None
-    except ConfigError as e:
-        return {}, str(e)
-    except (OSError, ValueError, ConfigParserError) as e:
+        data = (
+            tomllib.loads(pyproject.read_text(encoding="utf-8"))
+            if pyproject.is_file()
+            else {}
+        )
+        if "project" not in data:
+            if "epythet" in data.get("tool", {}):
+                unread = "pyproject.toml needs a [project] table"
+            if not (project_dir / "setup.cfg").is_file():
+                return {}, unread  # nothing else to read: the defaults
+        return _read_raw_config(project_dir), unread
+    except (ConfigError, OSError, ValueError, ConfigParserError) as e:
         return {}, f"{type(e).__name__}: {e}"
 
 

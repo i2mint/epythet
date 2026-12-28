@@ -221,7 +221,14 @@ def run_lint_level(
         findings.extend(
             f
             for f in found
-            if not (f.file and is_ignored(_from_project(f.file, project_dir), ignore))
+            if not (
+                f.file
+                and is_ignored(
+                    _from_project(f.file, project_dir),
+                    ignore,
+                    location=Path(project_dir) / _from_project(f.file, project_dir),
+                )
+            )
         )
         notes.extend(noted)
     return findings, notes

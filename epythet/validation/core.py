@@ -98,13 +98,13 @@ def _ignore_for(
     ``[tool.epythet] ignore``; ``ignore_extra`` is added either way, as the site
     build does. Also why the configuration could not be read, if it could not.
     """
-    from epythet.config import ignore_from_root, split_ignore
+    from epythet.config import split_ignore
     from epythet.validation.build import _tool_settings
 
     settings, problem = _tool_settings(project_dir)
     chosen = split_ignore(ignore) or split_ignore(settings.get("ignore", ()))
     extra = split_ignore(settings.get("ignore_extra", ()))
-    return ignore_from_root((*chosen, *extra), project_dir), problem
+    return tuple(dict.fromkeys((*chosen, *extra))), problem
 
 
 def _find_project_dir(start: Path) -> Path:

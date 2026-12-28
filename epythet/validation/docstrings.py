@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import ast
 import inspect
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterable, Iterator
@@ -163,17 +164,35 @@ def _in_package(path: Path, package_dir: Path) -> bool:
     return True
 
 
-def is_ignored(path: Path | str, ignore: Iterable[str]) -> bool:
+def is_ignored(
+    path: Path | str, ignore: Iterable[str], *, location: Path | None = None
+) -> bool:
     """Whether ``path`` matches the ``--ignore`` list: any token is a substring of its POSIX form.
 
     The one predicate every level uses, so a file the parse level skips is
     also absent from the lint, coverage and repair results.
 
+    ``path`` is the file as seen from the project root and ``location`` where it
+    is on disk. A token that is an absolute path matches from the start of
+    ``location`` (symlinks resolved on both sides).
+
     >>> is_ignored("/p/pkg/tests/test_x.py", ["tests/"]), is_ignored("/p/pkg/x.py", ["tests/"])
     (True, False)
     """
     posix = Path(path).as_posix()
-    return any(token in posix for token in ignore)
+    full = None if location is None else Path(location).resolve().as_posix()
+
+    def matches(token):
+        if token in posix:
+            return True
+        if full is None or not os.path.isabs(token):
+            return False
+        real = Path(os.path.realpath(token)).as_posix()
+        if token.endswith(("/", os.sep)):
+            real = real.rstrip("/") + "/"
+        return full.startswith(real)
+
+    return any(matches(token) for token in ignore)
 
 
 def iter_python_files(
@@ -193,7 +212,7 @@ def iter_python_files(
     for path in sorted(package_dir.rglob("*.py")):
         if "__pycache__" in path.parts or not _in_package(path, package_dir):
             continue
-        if is_ignored(path.relative_to(root), ignore):
+        if is_ignored(path.relative_to(root), ignore, location=path):
             continue
         yield path
 

@@ -653,7 +653,6 @@ def _write_source(path: Path, text: str, *, newline: str, bom: bool) -> None:
 
 def _files_under(path: Path, *, ignore: Iterable[str]) -> tuple[Path, list[Path]]:
     """``(project_dir, files)`` for a file, a package directory or a project root."""
-    from epythet.config import ignore_from_root
     from epythet.validation.core import resolve_package
     from epythet.validation.docstrings import is_ignored
 
@@ -668,12 +667,11 @@ def _files_under(path: Path, *, ignore: Iterable[str]) -> tuple[Path, list[Path]
             p
             for p in sorted(path.rglob("*.py"))
             if "__pycache__" not in p.parts
-            and not is_ignored(p.relative_to(path), ignore_from_root(ignore, path))
+            and not is_ignored(p.relative_to(path), ignore, location=p)
         ]
         if not files:
             raise
         return path, files
-    ignore = ignore_from_root(ignore, resolved.project_dir)
     return resolved.project_dir, list(
         iter_python_files(resolved.package_dir, ignore=ignore)
     )
@@ -801,7 +799,7 @@ def repair_command(
     :param path: A .py file, a package directory, or a project root.
     :param write: Apply the changes (after re-validating each docstring and re-running doctests).
     :param fence_style: What a Markdown fence becomes: code-block or literal.
-    :param ignore: Skip files whose path from the project root contains any of these strings (several after one -i, or -i repeated).
+    :param ignore: Skip files whose path from the project root contains any of these strings, or that are under an absolute path given (several after one -i, or -i repeated).
     :param ledger: Directory of extra rule YAML files overlaid on the bundled ledger.
     :param no_napoleon: Re-validate without napoleon's Google/NumPy pre-processing.
     :param no_doctests: Do not run each touched file's doctests before and after writing.

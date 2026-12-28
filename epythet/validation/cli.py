@@ -58,7 +58,7 @@ def validate(
     :param ledger: Directory of extra rule YAML files overlaid on the bundled ledger.
     :param style: Docstring convention for the linters: google, numpy, or sphinx.
     :param no_napoleon: Parse docstrings without napoleon's Google/NumPy pre-processing.
-    :param ignore: Skip files whose path from the project root contains any of these strings (several after one -i, or -i repeated; default: [tool.epythet] ignore).
+    :param ignore: Skip files whose path from the project root contains any of these strings, or that are under an absolute path given (several after one -i, or -i repeated; default: [tool.epythet] ignore).
     :param docsrc: Sphinx source directory for level 2 (default: [tool.epythet] docs_dir, else <project>/docsrc).
     :param no_observe: Do not append findings to the ledger's observations file.
     :param no_linters: Level 0 without ruff and pydoclint (coverage detectors only).

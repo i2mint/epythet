@@ -313,30 +313,6 @@ def split_ignore(ignore: Iterable[str]) -> tuple[str, ...]:
     return tuple(dict.fromkeys(part for part in parts if part))
 
 
-def ignore_from_root(ignore: Iterable[str], root: str | Path) -> tuple[str, ...]:
-    """``ignore`` with an absolute pattern inside ``root`` read as a path from ``root``.
-
-    ``validate`` and ``repair`` match patterns against the path from the project
-    root, where an absolute path would never match.
-
-    >>> ignore_from_root(["/p/proj/tests/", "scrap/", "/elsewhere/x"], "/p/proj")
-    ('tests/', 'scrap/', '/elsewhere/x')
-    """
-    root = Path(root)
-    prefixes = {
-        f"{r.as_posix().rstrip('/')}/" for r in (root.absolute(), root.resolve())
-    }
-
-    def relative(pattern):
-        posix = pattern.replace("\\", "/")
-        for prefix in prefixes:
-            if posix.startswith(prefix) and posix != prefix:
-                return posix[len(prefix) :]
-        return pattern
-
-    return tuple(relative(pattern) for pattern in split_ignore(ignore))
-
-
 def find_package_dir(project_dir: str | Path, name: str) -> Path | None:
     """Locate the package directory for ``name`` under ``project_dir`` by convention.
 
@@ -448,7 +424,7 @@ def _coerce_tool_fields(tool: dict[str, Any]) -> dict[str, Any]:
             isinstance(value, (list, tuple)) and all(isinstance(v, str) for v in value)
         ):
             raise ConfigError(f"[tool.epythet] {key} must be a list of strings")
-        if key == "docs_dir" and not isinstance(value, str):
+        if key in ("docs_dir", "package_dir") and not isinstance(value, str):
             raise ConfigError(f"[tool.epythet] {key} must be a string")
         out[key] = value
     unknown = set(out) - set(DocsConfig.__dataclass_fields__) - {"project_dir"}

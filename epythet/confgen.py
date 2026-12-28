@@ -17,6 +17,7 @@ consequence of the decision record.
 from __future__ import annotations
 
 import glob
+import os
 from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
@@ -189,7 +190,7 @@ def _autoapi_ignore(ignore, project_dir) -> list[str]:
     >>> _autoapi_ignore(["tests/", "scrap/"], "/w/tests/proj")
     ['/w/tests/proj/*tests/*', '*scrap/*']
     """
-    location = Path(project_dir).as_posix().rstrip("/") + "/"
+    location = Path(os.path.normpath(project_dir)).as_posix().rstrip("/") + "/"
     return [
         f"{glob.escape(location)}*{pattern}*"
         if fnmatch(location, f"*{pattern}*")
