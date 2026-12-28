@@ -1,5 +1,7 @@
 """Wrapped emphasis in Google entries, PDF messages and links, token whitespace."""
 
+import pytest
+
 from epythet import agent_outputs, ai_artifacts
 from epythet.config import DocsConfig
 from epythet.normalizer import escape_unmatched_stars, normalize_text
@@ -71,3 +73,37 @@ def test_the_agents_page_lists_a_pdf_only_with_a_renderer(tmp_path, monkeypatch)
 def test_whitespace_around_the_token_is_ignored():
     headers = published_docs.dflt_headers("tok\n")
     assert headers["Authorization"] == "token tok"
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        # uneven continuation: napoleon makes a definition list of it
+        "    x: as *args and\n            more* text\n        rest here.",
+        # the star is in the type, which napoleon moves to its own field
+        "    x (*args): the thing\n        more* text",
+        "    x (*int):\n        more* text",
+        # the next line is at body indent: a new field, whatever it looks like
+        "    a: takes *args and\n    b (int) (optional): see note* below.",
+        "    a: takes *args and\n    b.c: see note* below.",
+    ],
+)
+def test_a_star_that_cannot_be_closed_is_escaped(entry):
+    assert "\\*" in _norm("Args:\n" + entry)
+
+
+def test_an_evenly_wrapped_entry_keeps_its_emphasis():
+    text = "Args:\n    x: the *very\n        important* one\n        here.\n    y: z"
+    assert _norm(text) == text
+
+
+def test_a_playwright_box_still_names_the_reason(tmp_path, monkeypatch, capsys):
+    def boxed(html, pdf_path):
+        raise RuntimeError("BrowserType.launch: \n╔═══╗\n║ Missing libraries ║")
+
+    monkeypatch.setattr(agent_outputs, "_pdf_via_playwright", boxed)
+    monkeypatch.setattr(agent_outputs, "_pdf_via_weasyprint", _missing)
+    md = tmp_path / "pkg.md"
+    md.write_text("# pkg\n")
+    agent_outputs.markdown_to_pdf(md, tmp_path / "pkg.pdf")
+    assert "Missing libraries" in capsys.readouterr().out

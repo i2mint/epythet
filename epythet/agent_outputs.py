@@ -129,7 +129,9 @@ def write_aggregates(
                 shutil.copyfile(full, source)
                 pdf = markdown_to_pdf(source, pdf_target)
         if pdf is None:  # do not serve the one an earlier build left
-            pdf_target.unlink(missing_ok=True)
+            if pdf_target.is_file():
+                print(f"Removing {pdf_target.name}, which this build could not remake.")
+                pdf_target.unlink()
         else:
             written["pdf"] = pdf
     return written
@@ -158,8 +160,7 @@ def markdown_to_pdf(md_path: Path, pdf_path: Path) -> Path | None:
             continue
         except Exception as error:  # installed but cannot run
             could_not_run = True
-            # the first line says enough: Playwright's error is a multi-line box
-            why = str(error).strip().partition("\n")[0] or type(error).__name__
+            why = _first_telling_line(error)
             print(
                 f"{renderer.__name__.removeprefix('_pdf_via_')} could not render "
                 f"{pdf_path.name}: {why}"
@@ -168,10 +169,25 @@ def markdown_to_pdf(md_path: Path, pdf_path: Path) -> Path | None:
     reason = "could run" if could_not_run else "installed"
     print(
         f"Skipping {pdf_path.name}: no PDF renderer {reason}. "
-        "Install one with `pip install playwright && playwright install chromium` "
+        "Install one with `pip install playwright && "
+        "playwright install --with-deps chromium` "
         "or `pip install weasyprint`."
     )
     return None
+
+
+def _first_telling_line(error: Exception) -> str:
+    """One line of an error that says something: Playwright draws a multi-line box,
+    and may put only ``BrowserType.launch:`` before it.
+
+    >>> _first_telling_line(RuntimeError("Type.launch: \\n╔════╗\\n║ Missing libraries ║"))
+    'Missing libraries'
+    """
+    lines = (line.strip(" \t║│╔╗╚╝═─|+-") for line in str(error).splitlines())
+    return next(
+        (s for s in lines if any(map(str.isalnum, s)) and not s.endswith(":")),
+        type(error).__name__,
+    )
 
 
 def _markdown_to_html(md_path: Path) -> str:
