@@ -117,7 +117,7 @@ jobs:
           python-version: "3.12"
 ```
 
-The action installs epythet and the project, runs `epythet quickstart . --ignore ...`, pushes `docsrc/_build/html/` to the `gh-pages` branch, and enables Pages. In a repository that is not public it does none of this unless a public site is asked for (`public-site: "true"`): anybody can read a Pages site. If the site 404s after the first run, Pages was not enabled: run `epythet configure-pages owner/repo` (the `epythet-pages` skill covers diagnosis).
+The action installs epythet and the project, runs `epythet quickstart . --ignore ...`, pushes `docsrc/_build/html/` to the `gh-pages` branch, and enables Pages. In a repository that is not public it does none of this unless a public site is asked for (`public-site: "true"`): anybody can read a Pages site. If the site 404s after the first run, Pages was not enabled: run `epythet configure-pages owner/repo` (the `epythet-pages` skill covers diagnosis; for a repository that is not public it stops unless given `--public-site`, which is for a user who asked for a public site).
 
 Fleet note: until epythet 0.2 is validated across the fleet, the `@master` action pins `epythet<0.2`; sites built by it keep the 0.1.x look. Local builds use whatever epythet is installed.
 

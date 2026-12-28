@@ -19,6 +19,12 @@ metadata:
 - `pip install epythet`
 - `gh` CLI installed and authenticated (recommended), or a `GITHUB_TOKEN` environment variable with repo administration rights.
 
+## Before turning Pages on: anybody can read the site
+
+A GitHub Pages site can be read by anybody, also when its repository is private. `epythet configure-pages`, `enable_pages` and `configure_github_pages` therefore go on by themselves only for a repository that GitHub reports as public. For a private or internal one, or one whose visibility cannot be read, they stop before changing anything.
+
+Add `--public-site` (Python: `public_site=True`) only when the user has asked for a public site of that repository. A refusal is not an error to work around: tell the user what it said and ask. The raw `gh api` calls below have no such check, so read `gh api repos/OWNER/REPO --jq .visibility` first and apply the same rule.
+
 ## "My docs page gives a 404"
 
 The most common cause: CI built the docs and pushed the `gh-pages` branch, but GitHub Pages was never enabled in the repository settings. The target setting is **source branch `gh-pages`, folder `/ (root)`**.
@@ -40,7 +46,7 @@ The result dict has `gh_pages_branch_exists`, `pages_enabled`, `source_branch`, 
 
 | Diagnosis | Fix |
 |---|---|
-| gh-pages branch exists but Pages NOT enabled | `epythet configure-pages owner/repo` |
+| gh-pages branch exists but Pages NOT enabled | `epythet configure-pages owner/repo` (not a public repository: ask the user first, see above) |
 | Pages configured with wrong branch/path | `epythet configure-pages owner/repo` (updates the existing config) |
 | gh-pages branch does not exist | CI has not run or failed: check the Actions tab; check the workflow trigger (`workflow_run` needs the named CI workflow to exist and complete) |
 | Pages configured but URL not responding | Wait a few minutes for the Pages deploy, or re-run the workflow |
@@ -51,6 +57,7 @@ Fix:
 ```bash
 epythet configure-pages owner/repo                    # branch gh-pages, path /
 epythet configure-pages owner/repo -b docs -p /site   # other branch or folder
+epythet configure-pages owner/repo --public-site      # not public, and the user asked for a public site
 ```
 
 ```python
@@ -85,10 +92,11 @@ gh api repos/OWNER/REPO/pages -X PUT -f 'source[branch]=gh-pages' -f 'source[pat
 
 ## Batch operations across an organisation
 
-Requires `pip install hubcap` for the org listing.
+Requires `pip install hubcap` for the org listing. A list of an organisation's repositories can include private ones: never pass `public_site=True` in a loop. The loop below leaves every repository that is not public as it is, and says so.
 
 ```python
 from epythet.tools.published_docs import (
+    PublicSiteNotAllowed,
     check_pages_setup,
     enable_pages,
     repo_stubs_for_org,
@@ -97,8 +105,12 @@ from epythet.tools.published_docs import (
 for stub in repo_stubs_for_org("myorg"):
     result = check_pages_setup(stub, check_url=False)
     if result["gh_pages_branch_exists"] and not result["pages_enabled"]:
-        enable_pages(stub)
-        print(f"Enabled Pages for {stub}")
+        try:
+            enable_pages(stub)
+        except PublicSiteNotAllowed as refusal:
+            print(refusal)
+        else:
+            print(f"Enabled Pages for {stub}")
 ```
 
 `published_doc_diagnosis_df(urls)` (needs pandas) takes a list or table of documentation URLs and returns their status as a DataFrame.
@@ -124,7 +136,7 @@ That is a source problem, not a Pages problem. `epythet validate PROJECT_DIR` na
 |---|---|
 | `check_pages_setup(repo_stub, check_url=True)` | Full diagnosis dict |
 | `pages_config(repo_stub)` | Raw GitHub Pages API response (`None` when not enabled) |
-| `enable_pages(repo_stub, branch="gh-pages", path="/")` | Enable or update the Pages source |
+| `enable_pages(repo_stub, branch="gh-pages", path="/", public_site=False)` | Enable or update the Pages source; raises `PublicSiteNotAllowed` for a repository that is not public |
 | `configure_github_pages(repo_stub)` | Older variant that requires `GITHUB_TOKEN` |
 | `repo_stub_from_local_dir(path)` | `owner/repo` from a local git checkout |
 | `repo_stubs_for_org(org)` | Every repo of an organisation (needs `hubcap`) |

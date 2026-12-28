@@ -75,7 +75,8 @@ EXPECTED_USAGE = {
     ("quickstart",): "usage: epythet quickstart [-h] [-i [IGNORE ...]] project-dir",
     ("check-pages",): "usage: epythet check-pages [-h] [-n] repo",
     ("configure-pages",): (
-        "usage: epythet configure-pages [-h] [-b BRANCH] [-p PATH] repo"
+        "usage: epythet configure-pages [-h] [-b BRANCH] [--path PATH] "
+        "[--public-site] repo"
     ),
     ("ai-artifacts",): "usage: epythet ai-artifacts [-h] [-f FORMAT] project-dir",
     # WP8: the README check for agentic aspects and the user-level snippets group.

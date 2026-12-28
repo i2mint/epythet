@@ -91,4 +91,4 @@ Run from the repo root (or with `PYTHONPATH` set to it in a worktree) so `import
 
 ## GitHub Pages setup flow (the recurring support question)
 
-CI pushes docs to `gh-pages` but Pages is not enabled: `epythet configure-pages owner/repo` (or `enable_pages("owner/repo")`). Raw equivalent: `gh api repos/OWNER/REPO/pages -X POST -f 'source[branch]=gh-pages' -f 'source[path]=/'` (PUT to change an existing config). Details and the diagnosis table: `.claude/skills/epythet-pages`.
+CI pushes docs to `gh-pages` but Pages is not enabled: `epythet configure-pages owner/repo` (or `enable_pages("owner/repo")`); both stop for a repository that is not public unless given `--public-site` / `public_site=True`. Raw equivalent: `gh api repos/OWNER/REPO/pages -X POST -f 'source[branch]=gh-pages' -f 'source[path]=/'` (PUT to change an existing config; the raw call has no visibility check). Details and the diagnosis table: `.claude/skills/epythet-pages`.

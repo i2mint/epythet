@@ -28,6 +28,9 @@ def token_api(monkeypatch):
         return answers[method]
 
     monkeypatch.setattr(requests, "request", request)
+    monkeypatch.setattr(
+        published_docs, "require_public_site_allowed", lambda *a, **k: None
+    )
     return calls, answers
 
 
@@ -45,6 +48,9 @@ def gh_api(monkeypatch):
         return subprocess.CompletedProcess(cmd, returncode, stdout, stderr)
 
     monkeypatch.setattr(published_docs.subprocess, "run", run)
+    monkeypatch.setattr(
+        published_docs, "require_public_site_allowed", lambda *a, **k: None
+    )
     return calls, answers
 
 
