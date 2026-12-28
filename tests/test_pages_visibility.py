@@ -78,22 +78,92 @@ def test_a_failing_lookup_stops_and_says_why(monkeypatch):
         published_docs.require_public_site_allowed("o/r")
 
 
-@pytest.mark.parametrize("visibility", NOT_PUBLIC)
-def test_token_variant_stops_before_any_write(monkeypatch, visibility):
-    def get(url, **kwargs):
+@pytest.fixture
+def fake_rest(monkeypatch):
+    """A fake ``requests`` (the token backend); returns the state, as ``fake_gh``."""
+    state = {"visibility": "public", "reads": [], "writes": []}
+
+    def answer(status, body):
         response = requests.Response()
-        response.status_code = 404 if visibility is None else 200
-        response._content = json.dumps({"visibility": visibility}).encode()
+        response.status_code = status
+        response._content = json.dumps(body).encode()
         return response
 
-    def write(*args, **kwargs):
-        raise AssertionError("wrote to a repository that is not public")
+    def get(url, **kwargs):
+        state["reads"].append(url)
+        if url.endswith("/repos/o/r"):
+            if state["visibility"] is None:
+                return answer(404, {})
+            return answer(200, {"visibility": state["visibility"]})
+        return answer(200, {})  # the branch exists
+
+    def write(method):
+        def call(*args, **kwargs):
+            state["writes"].append(method)
+            return answer(204, {})
+
+        return call
 
     monkeypatch.setattr(requests, "get", get)
-    monkeypatch.setattr(requests, "put", write)
-    monkeypatch.setattr(requests, "post", write)
-    with pytest.raises(PublicSiteNotAllowed):
-        configure_github_pages("o/r", headers={})
+    monkeypatch.setattr(requests, "put", write("PUT"))
+    monkeypatch.setattr(requests, "post", write("POST"))
+    monkeypatch.setattr(requests, "request", lambda method, *a, **k: write(method)())
+    return state
+
+
+HEADERS = {"Authorization": "token fake"}
+
+
+@pytest.mark.parametrize("visibility", NOT_PUBLIC)
+def test_token_variant_stops_before_any_write(fake_rest, visibility):
+    fake_rest["visibility"] = visibility
+    with pytest.raises(PublicSiteNotAllowed, match=visibility or "cannot be read"):
+        configure_github_pages("o/r", headers=HEADERS)
+    assert fake_rest["reads"] == ["https://api.github.com/repos/o/r"]
+    assert fake_rest["writes"] == []
+
+
+@pytest.mark.parametrize(
+    "visibility,public_site", [("public", False), ("private", True)]
+)
+def test_token_variant_goes_on(fake_rest, visibility, public_site):
+    fake_rest["visibility"] = visibility
+    configure_github_pages("o/r", headers=HEADERS, public_site=public_site)
+    assert fake_rest["writes"] == ["PUT"]
+
+
+def test_enable_pages_with_a_token_reads_the_visibility(fake_rest, monkeypatch):
+    monkeypatch.setenv("GITHUB_TOKEN", "fake")
+    fake_rest["visibility"] = "private"
+    with pytest.raises(PublicSiteNotAllowed, match="private"):
+        enable_pages("o/r")
+    assert fake_rest["writes"] == []
+    fake_rest["visibility"] = "public"
+    enable_pages("o/r")
+    assert fake_rest["writes"] == ["POST"]
+
+
+def test_the_batch_passes_public_site_on(monkeypatch):
+    seen = []
+    monkeypatch.setattr(
+        published_docs,
+        "configure_github_pages",
+        lambda repo_stub, *, public_site=False: seen.append(public_site),
+    )
+    list(configure_github_pages_for_repo_stubs(["o/r"], public_site=True))
+    assert seen == [True]
+
+
+def test_a_logged_out_gh_is_named_before_the_option(monkeypatch):
+    def fail(*args, **kwargs):
+        raise subprocess.CalledProcessError(4, "gh", "", "please run: gh auth login")
+
+    monkeypatch.setattr(published_docs, "_github_api_get", fail)
+    with pytest.raises(PublicSiteNotAllowed) as refused:
+        published_docs.require_public_site_allowed("o/r")
+    message = str(refused.value)
+    assert "gh auth login" in message
+    assert message.index("your login") < message.index("--public-site")
 
 
 def test_the_batch_reports_a_refusal_and_goes_on(monkeypatch):

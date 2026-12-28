@@ -92,6 +92,10 @@ def configure_pages(
         print(f"Failed to enable Pages for {repo_stub}.")
 
 
+#: ``--public-site`` starts with the same letter as ``--path``, which would take
+#: ``-p`` away from ``--path``; keep it.
+configure_pages._cw = {"params": {"path": {"flags": ["-p", "--path"]}}}
+
 def ai_artifacts(project_dir, *, format: str = "table"):
     """List the AI agent artifacts a project ships (skills, subagents, instruction files).
 
@@ -162,10 +166,6 @@ def _resolve_repo_stub(repo):
         )
     return stub
 
-
-#: ``--public-site`` starts with the same letter as ``--path``, which would take
-#: ``-p`` away from ``--path``; keep it.
-configure_pages._cw = {"params": {"path": {"flags": ["-p", "--path"]}}}
 
 #: The commands ``epythet`` exposes, in the order they appear in ``--help``.
 COMMANDS = [

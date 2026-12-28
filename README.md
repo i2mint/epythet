@@ -237,7 +237,7 @@ environment variable.
 
 Under the hood, `configure-pages` is just the GitHub Pages REST API — the direct
 `gh` equivalent of *Settings > Pages → Branch `gh-pages`, folder `/ (root)` →
-Save* is:
+Save* is (this call has no visibility check, so read `gh api repos/owner/repo --jq .visibility` first):
 
 ```bash
 # POST creates the Pages site (when Pages is not yet enabled — GitHub's default);

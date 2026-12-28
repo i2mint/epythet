@@ -279,7 +279,8 @@ def _build_diagnosis(result, expected_branch, expected_path):
         if result["gh_pages_branch_exists"]:
             issues.append(
                 f"GitHub Pages is NOT enabled, but the '{expected_branch}' branch "
-                "exists. This is the most common issue -- just enable Pages."
+                "exists. This is the most common issue -- if a public site is wanted, "
+                "just enable Pages."
             )
         else:
             issues.append("GitHub Pages is NOT enabled.")
@@ -436,13 +437,17 @@ def require_public_site_allowed(
         return
     if visibility:
         found = f"is {visibility}"
+        first = ""
     else:
         found = "has a visibility that cannot be read"
         if cause:
-            found += f" ({cause})"
+            # gh says why on stderr ("run: gh auth login"), not in the exception
+            why = (getattr(cause, "stderr", None) or "").strip() or str(cause)
+            found += f" ({why})"
+        first = "Check the repository name, your login and your access first. "
     raise PublicSiteNotAllowed(
         f"{repo_stub} {found}, and anybody can read a GitHub Pages site. "
-        "Nothing was changed. If a public site is wanted, ask for it: "
+        f"Nothing was changed. {first}If a public site is wanted, ask for it: "
         "--public-site (command line) or public_site=True (Python)."
     ) from cause
 

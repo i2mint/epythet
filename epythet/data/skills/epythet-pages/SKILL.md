@@ -46,7 +46,7 @@ The result dict has `gh_pages_branch_exists`, `pages_enabled`, `source_branch`, 
 
 | Diagnosis | Fix |
 |---|---|
-| gh-pages branch exists but Pages NOT enabled | `epythet configure-pages owner/repo` |
+| gh-pages branch exists but Pages NOT enabled | `epythet configure-pages owner/repo` (not a public repository: ask the user first, see above) |
 | Pages configured with wrong branch/path | `epythet configure-pages owner/repo` (updates the existing config) |
 | gh-pages branch does not exist | CI has not run or failed: check the Actions tab; check the workflow trigger (`workflow_run` needs the named CI workflow to exist and complete) |
 | Pages configured but URL not responding | Wait a few minutes for the Pages deploy, or re-run the workflow |
