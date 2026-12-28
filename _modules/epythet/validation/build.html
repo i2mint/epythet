@@ -340,17 +340,36 @@
 <span class="w">    </span><span class="sd">"""The ``[tool.epythet]`` keys a project sets, and why they could not be read</span>
 <span class="sd">    (``({}, reason)``): validation checks what the site build would use.</span>
 <span class="sd">    """</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">tomllib</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">configparser</span><span class="w"> </span><span class="kn">import</span> <span class="n">Error</span> <span class="k">as</span> <span class="n">ConfigParserError</span>
 
     <span class="kn">from</span><span class="w"> </span><span class="nn">epythet.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigError</span><span class="p">,</span> <span class="n">_read_raw_config</span>
 
+    <span class="n">project_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">project_dir</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">project_dir</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"site-packages"</span><span class="p">,</span> <span class="s2">"dist-packages"</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">{},</span> <span class="kc">None</span>  <span class="c1"># a stray file there configures no installed package</span>
+    <span class="n">pyproject</span> <span class="o">=</span> <span class="n">project_dir</span> <span class="o">/</span> <span class="s2">"pyproject.toml"</span>
+    <span class="n">unread</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">_read_raw_config</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">project_dir</span><span class="p">)),</span> <span class="kc">None</span>
-    <span class="k">except</span> <span class="n">ConfigError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="k">if</span> <span class="s2">"No pyproject.toml"</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">):</span>  <span class="c1"># nothing configured: the defaults</span>
-            <span class="k">return</span> <span class="p">{},</span> <span class="kc">None</span>
-        <span class="k">return</span> <span class="p">{},</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
-    <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="n">ConfigParserError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">tomllib</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">pyproject</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">pyproject</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span>
+            <span class="k">else</span> <span class="p">{}</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"project"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+            <span class="k">if</span> <span class="s2">"epythet"</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"tool"</span><span class="p">,</span> <span class="p">{}):</span>
+                <span class="n">unread</span> <span class="o">=</span> <span class="s2">"pyproject.toml needs a [project] table"</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">project_dir</span> <span class="o">/</span> <span class="s2">"setup.cfg"</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+                <span class="k">return</span> <span class="p">{},</span> <span class="n">unread</span>  <span class="c1"># nothing else to read: the defaults</span>
+        <span class="k">return</span> <span class="n">_read_raw_config</span><span class="p">(</span><span class="n">project_dir</span><span class="p">),</span> <span class="n">unread</span>
+    <span class="k">except</span> <span class="p">(</span>
+        <span class="n">ConfigError</span><span class="p">,</span>
+        <span class="ne">OSError</span><span class="p">,</span>
+        <span class="ne">ValueError</span><span class="p">,</span>
+        <span class="ne">TypeError</span><span class="p">,</span>  <span class="c1"># and AttributeError: a key of the wrong kind, e.g. ``tool = 5``</span>
+        <span class="ne">AttributeError</span><span class="p">,</span>
+        <span class="n">ConfigParserError</span><span class="p">,</span>
+    <span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">{},</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span>
 
 
@@ -856,7 +875,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=1b2333be"></script>
+</div><script src="../../../_static/documentation_options.js?v=f300720e"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

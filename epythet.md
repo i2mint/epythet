@@ -1,4 +1,4 @@
-> built 2026-12-28 02:49 UTC from 6c49384 (master) · epythet 0.2.33. Details: build_info.json
+> built 2026-12-28 03:10 UTC from b4fa19b (master) · epythet 0.2.34. Details: build_info.json
 
 # index.html.md
 
@@ -3113,7 +3113,7 @@ do or every write was verified; 3 when a written file had to be restored.
   * **path** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A .py file, a package directory, or a project root.
   * **write** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Apply the changes (after re-validating each docstring and re-running doctests).
   * **fence_style** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – What a Markdown fence becomes: code-block or literal.
-  * **ignore** ([`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Skip files whose path contains any of these strings (several after one -i, or -i repeated).
+  * **ignore** ([`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Skip files whose path from the project root contains any of these strings, or that are under an absolute path given (several after one -i, or -i repeated).
   * **ledger** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Directory of extra rule YAML files overlaid on the bundled ledger.
   * **no_napoleon** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Re-validate without napoleon’s Google/NumPy pre-processing.
   * **no_doctests** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Do not run each touched file’s doctests before and after writing.
@@ -3275,7 +3275,7 @@ Environment variable carrying JSON config overrides (set by `epythet make`).
 
 Environment variable naming the project root (set by `epythet make`).
 
-### epythet.sphinx_conf.epythet_config *= DocsConfig(project_dir=PosixPath('/home/runner/work/epythet/epythet'), name='epythet', version='0.2.33', author='', description='Beautiful, correct documentation from a Python package, with no boilerplate: Sphinx, README landing page, nested API tree, themes, docstring normalizer, agent-facing outputs, GitHub Pages', display_name='epythet', copyright='', repo_url='https://github.com/i2mint/epythet', theme='auto', accent='', mode='auto', theme_options={}, readme={'humor': True, 'agentic_first': True}, ignore=('tests/', 'scrap/', 'examples/', 'ledger/'), ignore_extra=('ledger/',), api_generator='autosummary', agent_outputs=True, aggregates=('md',), ai_artifacts=True, ai_artifacts_template='', provenance=True, provenance_template='', package_dir=PosixPath('/home/runner/work/epythet/epythet/epythet'), docs_dir='docsrc', site_extra=())*
+### epythet.sphinx_conf.epythet_config *= DocsConfig(project_dir=PosixPath('/home/runner/work/epythet/epythet'), name='epythet', version='0.2.34', author='', description='Beautiful, correct documentation from a Python package, with no boilerplate: Sphinx, README landing page, nested API tree, themes, docstring normalizer, agent-facing outputs, GitHub Pages', display_name='epythet', copyright='', repo_url='https://github.com/i2mint/epythet', theme='auto', accent='', mode='auto', theme_options={}, readme={'humor': True, 'agentic_first': True}, ignore=('tests/', 'scrap/', 'examples/', 'ledger/'), ignore_extra=('ledger/',), api_generator='autosummary', agent_outputs=True, aggregates=('md',), ai_artifacts=True, ai_artifacts_template='', provenance=True, provenance_template='', package_dir=PosixPath('/home/runner/work/epythet/epythet/epythet'), docs_dir='docsrc', site_extra=())*
 
 The [`DocsConfig`](_autosummary/epythet.config.html.md#epythet.config.DocsConfig) this configuration was generated from.
 
@@ -5130,7 +5130,7 @@ with –fail-on-review; 20 ledger integrity failure; 1 internal error.
   * **ledger** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Directory of extra rule YAML files overlaid on the bundled ledger.
   * **style** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Docstring convention for the linters: google, numpy, or sphinx.
   * **no_napoleon** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Parse docstrings without napoleon’s Google/NumPy pre-processing.
-  * **ignore** ([`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Skip files whose path contains any of these strings (several after one -i, or -i repeated; default: [tool.epythet] ignore).
+  * **ignore** ([`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Skip files whose path from the project root contains any of these strings, or that are under an absolute path given (several after one -i, or -i repeated; default: [tool.epythet] ignore).
   * **docsrc** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Sphinx source directory for level 2 (default: [tool.epythet] docs_dir, else <project>/docsrc).
   * **no_observe** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Do not append findings to the ledger’s observations file.
   * **no_linters** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Level 0 without ruff and pydoclint (coverage detectors only).
@@ -5649,7 +5649,7 @@ in the latter.
 
 | [`count_public_objects`](_autosummary/epythet.validation.docstrings.html.md#epythet.validation.docstrings.count_public_objects)(package_dir, \*[, ignore])   | Count public modules, classes and functions, and those without a docstring.                 |
 |----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------|
-| [`is_ignored`](_autosummary/epythet.validation.docstrings.html.md#epythet.validation.docstrings.is_ignored)(path, ignore)                          | Whether `path` matches the `--ignore` list: any token is a substring of its POSIX form.     |
+| [`is_ignored`](_autosummary/epythet.validation.docstrings.html.md#epythet.validation.docstrings.is_ignored)(path, ignore, \*[, location])          | Whether `path` matches the `--ignore` list: any token is a substring of its POSIX form.     |
 | [`iter_docstrings`](_autosummary/epythet.validation.docstrings.html.md#epythet.validation.docstrings.iter_docstrings)(package_dir, \*[, ignore, ...])   | Yield every docstring in a package directory tree.                                          |
 | [`iter_file_docstrings`](_autosummary/epythet.validation.docstrings.html.md#epythet.validation.docstrings.iter_file_docstrings)(path, \*[, root, on_skip])   | Yield the module, class and function docstrings of one file, in source order.               |
 | [`iter_python_files`](_autosummary/epythet.validation.docstrings.html.md#epythet.validation.docstrings.iter_python_files)(package_dir, \*[, ignore])      | Every `.py` in the package tree, skipping caches, non-package dirs and `ignore` substrings. |
@@ -5686,12 +5686,17 @@ package. Nested functions are counted like any other def.
 * **Return type:**
   [`Coverage`](_autosummary/epythet.validation.docstrings.html.md#epythet.validation.docstrings.Coverage)
 
-### epythet.validation.docstrings.is_ignored(path, ignore)
+### epythet.validation.docstrings.is_ignored(path, ignore, `*`, location=None)
 
 Whether `path` matches the `--ignore` list: any token is a substring of its POSIX form.
 
 The one predicate every level uses, so a file the parse level skips is
 also absent from the lint, coverage and repair results.
+
+`path` is the file as seen from the project root and `location` where it
+is on disk. A token that is an absolute path inside the project also matches
+from the start of `location`, with and without symlinks resolved. Any
+other token (`/tests/`, say) is only ever a fragment of `path`.
 
 ```pycon
 >>> is_ignored("/p/pkg/tests/test_x.py", ["tests/"]), is_ignored("/p/pkg/x.py", ["tests/"])
@@ -6746,7 +6751,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-28 02:49 UTC** from commit 6c49384 on branch master, for **epythet 0.2.33** (from pyproject.toml).
+This documentation was built on **2026-12-28 03:10 UTC** from commit b4fa19b on branch master, for **epythet 0.2.34** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -6755,7 +6760,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 6c493847acf0843ebae7a26864989dccc130c5e6 |
+| Commit              | b4fa19b5ea7fbd2b174d21ed999a05e3e4d7ebf6 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -6766,15 +6771,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/epythet                                                                |
-| Run          | 52211944214                                                                   |
+| Run          | 52214431809                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 6c493847acf0843ebae7a26864989dccc130c5e6 (in the history of the built commit) |
+| Event commit | b4fa19b5ea7fbd2b174d21ed999a05e3e4d7ebf6 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.33  |
+| epythet  | 0.2.34  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -6793,14 +6798,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.2.33, the same as the documented version.
+Latest release: 0.2.34, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/epythet && cd epythet
-git checkout 6c493847acf0843ebae7a26864989dccc130c5e6
-pip install "epythet==0.2.33"
+git checkout b4fa19b5ea7fbd2b174d21ed999a05e3e4d7ebf6
+pip install "epythet==0.2.34"
 epythet quickstart . --ignore tests/ scrap/ examples/ ledger/
 ```
 

@@ -346,7 +346,7 @@
 <span class="sd">    :param ledger: Directory of extra rule YAML files overlaid on the bundled ledger.</span>
 <span class="sd">    :param style: Docstring convention for the linters: google, numpy, or sphinx.</span>
 <span class="sd">    :param no_napoleon: Parse docstrings without napoleon's Google/NumPy pre-processing.</span>
-<span class="sd">    :param ignore: Skip files whose path contains any of these strings (several after one -i, or -i repeated; default: [tool.epythet] ignore).</span>
+<span class="sd">    :param ignore: Skip files whose path from the project root contains any of these strings, or that are under an absolute path given (several after one -i, or -i repeated; default: [tool.epythet] ignore).</span>
 <span class="sd">    :param docsrc: Sphinx source directory for level 2 (default: [tool.epythet] docs_dir, else &lt;project&gt;/docsrc).</span>
 <span class="sd">    :param no_observe: Do not append findings to the ledger's observations file.</span>
 <span class="sd">    :param no_linters: Level 0 without ruff and pydoclint (coverage detectors only).</span>
@@ -409,6 +409,9 @@
         <span class="k">raise</span> <span class="n">cw</span><span class="o">.</span><span class="n">CommandError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ledger integrity failure: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">code</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
     <span class="k">except</span> <span class="p">(</span><span class="ne">FileNotFoundError</span><span class="p">,</span> <span class="n">ReplyError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">cw</span><span class="o">.</span><span class="n">CommandError</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">),</span> <span class="n">code</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+    <span class="k">if</span> <span class="nb">format</span> <span class="o">==</span> <span class="s2">"jsonl"</span><span class="p">:</span>  <span class="c1"># one finding per line on stdout: notes go to stderr</span>
+        <span class="k">for</span> <span class="n">note</span> <span class="ow">in</span> <span class="n">report</span><span class="o">.</span><span class="n">notes</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"note: </span><span class="si">{</span><span class="n">note</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
     <span class="n">text</span> <span class="o">=</span> <span class="n">render</span><span class="p">(</span>
         <span class="n">report</span><span class="p">,</span> <span class="nb">format</span><span class="p">,</span> <span class="o">**</span><span class="p">({</span><span class="s2">"max_per_rule"</span><span class="p">:</span> <span class="n">max_per_rule</span><span class="p">}</span> <span class="k">if</span> <span class="nb">format</span> <span class="o">==</span> <span class="s2">"table"</span> <span class="k">else</span> <span class="p">{})</span>
     <span class="p">)</span>
@@ -462,7 +465,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=1b2333be"></script>
+</div><script src="../../../_static/documentation_options.js?v=f300720e"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

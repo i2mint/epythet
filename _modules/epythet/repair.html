@@ -975,7 +975,11 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_files_under</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ignore</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Path</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""``(project_dir, files)`` for a file, a package directory or a project root."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">epythet.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">split_ignore</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">epythet.validation.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolve_package</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">epythet.validation.docstrings</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_ignored</span>
+
+    <span class="n">ignore</span> <span class="o">=</span> <span class="n">split_ignore</span><span class="p">(</span><span class="n">ignore</span><span class="p">)</span>  <span class="c1"># comma lists and blanks, as validate reads them</span>
 
     <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
@@ -988,7 +992,7 @@
             <span class="n">p</span>
             <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">"*.py"</span><span class="p">))</span>
             <span class="k">if</span> <span class="s2">"__pycache__"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">parts</span>
-            <span class="ow">and</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">t</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">as_posix</span><span class="p">()</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">ignore</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="ow">not</span> <span class="n">is_ignored</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">ignore</span><span class="p">,</span> <span class="n">location</span><span class="o">=</span><span class="n">p</span><span class="p">)</span>
         <span class="p">]</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">files</span><span class="p">:</span>
             <span class="k">raise</span>
@@ -1125,7 +1129,7 @@
 <span class="sd">    :param path: A .py file, a package directory, or a project root.</span>
 <span class="sd">    :param write: Apply the changes (after re-validating each docstring and re-running doctests).</span>
 <span class="sd">    :param fence_style: What a Markdown fence becomes: code-block or literal.</span>
-<span class="sd">    :param ignore: Skip files whose path contains any of these strings (several after one -i, or -i repeated).</span>
+<span class="sd">    :param ignore: Skip files whose path from the project root contains any of these strings, or that are under an absolute path given (several after one -i, or -i repeated).</span>
 <span class="sd">    :param ledger: Directory of extra rule YAML files overlaid on the bundled ledger.</span>
 <span class="sd">    :param no_napoleon: Re-validate without napoleon's Google/NumPy pre-processing.</span>
 <span class="sd">    :param no_doctests: Do not run each touched file's doctests before and after writing.</span>
@@ -1239,7 +1243,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=1b2333be"></script>
+</div><script src="../../_static/documentation_options.js?v=f300720e"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

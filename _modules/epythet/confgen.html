@@ -302,6 +302,10 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">glob</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fnmatch</span><span class="w"> </span><span class="kn">import</span> <span class="n">fnmatch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">epythet.agent_outputs</span><span class="w"> </span><span class="kn">import</span> <span class="n">sphinx_settings</span> <span class="k">as</span> <span class="n">_agent_settings</span>
@@ -446,7 +450,7 @@
             <span class="s2">"extensions"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"autoapi.extension"</span><span class="p">],</span>
             <span class="s2">"autoapi_dirs"</span><span class="p">:</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">package_dir</span><span class="p">)],</span>
             <span class="s2">"autoapi_root"</span><span class="p">:</span> <span class="n">API_ROOT</span><span class="p">,</span>
-            <span class="s2">"autoapi_ignore"</span><span class="p">:</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"*</span><span class="si">{</span><span class="n">pattern</span><span class="si">}</span><span class="s2">*"</span> <span class="k">for</span> <span class="n">pattern</span> <span class="ow">in</span> <span class="n">config</span><span class="o">.</span><span class="n">api_ignore</span><span class="p">],</span>
+            <span class="s2">"autoapi_ignore"</span><span class="p">:</span> <span class="n">_autoapi_ignore</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">api_ignore</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">project_dir</span><span class="p">),</span>
             <span class="s2">"autoapi_options"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"members"</span><span class="p">,</span> <span class="s2">"show-inheritance"</span><span class="p">,</span> <span class="s2">"show-module-summary"</span><span class="p">],</span>
             <span class="s2">"autoapi_member_order"</span><span class="p">:</span> <span class="s2">"bysource"</span><span class="p">,</span>
             <span class="s2">"autoapi_python_class_content"</span><span class="p">:</span> <span class="s2">"class"</span><span class="p">,</span>
@@ -463,6 +467,25 @@
         <span class="s2">"exclude_patterns"</span><span class="p">:</span> <span class="n">_autosummary_exclude_patterns</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">api_ignore</span><span class="p">),</span>
         <span class="s2">"suppress_warnings"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"toc.excluded"</span><span class="p">,</span> <span class="s2">"toc.not_included"</span><span class="p">],</span>
     <span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_autoapi_ignore</span><span class="p">(</span><span class="n">ignore</span><span class="p">,</span> <span class="n">project_dir</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""``autoapi_ignore`` globs, which autoapi matches against absolute file paths.</span>
+
+<span class="sd">    A pattern that the project's own location already matches (a project under a</span>
+<span class="sd">    ``tests/`` folder) would leave out every module, so it is matched inside the</span>
+<span class="sd">    project instead.</span>
+
+<span class="sd">    &gt;&gt;&gt; _autoapi_ignore(["tests/", "scrap/"], "/w/tests/proj")</span>
+<span class="sd">    ['/w/tests/proj/*tests/*', '*scrap/*']</span>
+<span class="sd">    """</span>
+    <span class="n">location</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">normpath</span><span class="p">(</span><span class="n">project_dir</span><span class="p">))</span><span class="o">.</span><span class="n">as_posix</span><span class="p">()</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"/"</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">glob</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">location</span><span class="p">)</span><span class="si">}</span><span class="s2">*</span><span class="si">{</span><span class="n">pattern</span><span class="si">}</span><span class="s2">*"</span>
+        <span class="k">if</span> <span class="n">fnmatch</span><span class="p">(</span><span class="n">location</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"*</span><span class="si">{</span><span class="n">pattern</span><span class="si">}</span><span class="s2">*"</span><span class="p">)</span>
+        <span class="k">else</span> <span class="sa">f</span><span class="s2">"*</span><span class="si">{</span><span class="n">pattern</span><span class="si">}</span><span class="s2">*"</span>
+        <span class="k">for</span> <span class="n">pattern</span> <span class="ow">in</span> <span class="n">ignore</span>
+    <span class="p">]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_autosummary_exclude_patterns</span><span class="p">(</span><span class="n">ignore</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
@@ -553,7 +576,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=1b2333be"></script>
+</div><script src="../../_static/documentation_options.js?v=f300720e"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
