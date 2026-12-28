@@ -73,6 +73,8 @@ from __future__ import annotations
 import re
 from typing import Callable, Iterable, Sequence
 
+from docutils.utils import punctuation_chars
+
 Rule = Callable[[list[str]], list[str]]
 
 #: Section names napoleon recognises (Google style), lowercase.
@@ -724,17 +726,18 @@ def escape_unmatched_stars(lines: list[str]) -> list[str]:
     'A *wrapped\\nemphasis*.'
     """
     contexts = line_contexts(lines)
+    fields = _field_section_bodies(lines)
     out = []
     for k, (line, ctx) in enumerate(zip(lines, contexts)):
         if ctx in _CODE_CONTEXTS:
             out.append(line)
             continue
-        tail = _paragraph_continuation(lines, contexts, k)
+        tail = _paragraph_continuation(lines, contexts, fields, k)
         out.append(_outside_literal_spans(line, _escape_stars_in_segment, tail=tail))
     return out
 
 
-def _paragraph_continuation(lines, contexts, k: int) -> str:
+def _paragraph_continuation(lines, contexts, fields, k: int) -> str:
     """The next line of ``lines[k]``'s paragraph, without its literal spans, where
     an emphasis opened on line ``k`` may close (``""`` when there is none)."""
     if k + 1 >= len(lines) or contexts[k] not in _PROSE_LIKE:
@@ -742,21 +745,81 @@ def _paragraph_continuation(lines, contexts, k: int) -> str:
     line, nxt = lines[k], lines[k + 1]
     if contexts[k + 1] not in _PROSE_LIKE or not nxt.strip() or _MARKER_RE.match(nxt):
         return ""
+    body = fields[k]
+    if body is not None:  # napoleon makes every line at body indent a new field
+        if indent_of(nxt) <= body:
+            return ""
     if _ENTRY_START_RE.match(nxt):  # a new ``name:`` / ``name (type):`` entry
         return ""
     if contexts[k] == PROSE and indent_of(nxt) != indent_of(line):
-        return ""  # an indented line starts a definition, its own inline context
+        # an indented line starts a definition, its own inline context, unless it
+        # goes on with the Args-like entry that napoleon makes one field of
+        entry = body == indent_of(line) and _ENTRY_START_RE.match(line)
+        # a star in the ``(type)`` moves to its own field, out of the tail's reach
+        if not entry or "*" in (entry[1] or "") or not _wraps_evenly(lines, k, body):
+            return ""
     return _LITERAL_SPAN_RE.split(nxt, maxsplit=1)[0]
 
 
 #: A line starting a Google-style ``Args:`` entry, which napoleon makes its own field.
-_ENTRY_START_RE = re.compile(r"^\s*\*{0,2}\w+(\s*\(.*\))?:(\s|$)")
+#: The ``(type)`` may hold one level of parentheses, so prose such as
+#: ``value (a) b (c): 3`` is not an entry.
+_ENTRY_START_RE = re.compile(
+    r"^\s*\*{0,2}\w+(\s*\((?:[^()]|\([^()]*\))*\))?:(\s|$)"
+)
+
+#: Sections whose entries (``name: description``) napoleon makes fields of.
+_FIELD_SECTIONS = frozenset(
+    {
+        "args", "arguments", "attributes", "keyword args", "keyword arguments",
+        "other parameters", "parameters", "raise", "raises", "receive", "receives",
+        "warn", "warns",
+    }
+)  # fmt: skip
+
+
+def _field_section_bodies(lines: Sequence[str]) -> list[int | None]:
+    """:func:`google_section_bodies`, for the ``Args:``-like sections only.
+
+    >>> _field_section_bodies(["Args:", "    x: y", "Returns:", "    z"])
+    [None, 4, None, None]
+    """
+    bodies = google_section_bodies(lines)
+    name = ""
+    out: list[int | None] = []
+    for line, body in zip(lines, bodies):
+        if body is None and _is_section_header(line):
+            name = line.strip().rstrip(":").lower()
+        out.append(body if name in _FIELD_SECTIONS else None)
+    return out
+
+
+def _wraps_evenly(lines: Sequence[str], k: int, body: int) -> bool:
+    """Whether the lines that continue the entry ``lines[k]`` are all indented alike.
+
+    Napoleon turns an unevenly indented continuation into a definition list,
+    which would cut an emphasis in two.
+    """
+    indents = set()
+    for line in lines[k + 1 :]:
+        if line.strip():
+            if indent_of(line) <= body:
+                break
+            indents.add(indent_of(line))
+    return len(indents) == 1
 
 
 def _escape_stars_in_segment(segment: str, tail: str = "") -> str:
     for delim in ("**", "*"):
         segment = _escape_unclosed(segment, delim, tail=tail)
     return segment
+
+
+#: What docutils accepts right after the end of an emphasis.
+_AFTER_CLOSER_RE = re.compile(
+    f"[{punctuation_chars.closing_delimiters}{punctuation_chars.delimiters}"
+    f"{punctuation_chars.closers}]"
+)
 
 
 def _is_word_char(ch: str) -> bool:
@@ -789,6 +852,10 @@ def _escape_unclosed(line: str, delim: str, *, tail: str = "") -> str:
             and (j + n >= len(s) or not _is_word_char(s[j + n]))
         )
 
+    def docutils_closes_at(j: int) -> bool:
+        after = s[j + n : j + n + 1]
+        return not after or after.isspace() or bool(_AFTER_CLOSER_RE.match(after))
+
     out: list[str] = []
     i = 0
     while i < end:
@@ -804,6 +871,9 @@ def _escape_unclosed(line: str, delim: str, *, tail: str = "") -> str:
             j = s.find(delim, j + n)
         if j >= end and delim == "*" and "*" in (s[j - 1], s[j + 1 : j + 2]):
             j = -1  # a star of a ``**`` run on the next line closes nothing
+        # across a line break, only take a closer docutils takes too (not ``*=``)
+        if j >= end and not docutils_closes_at(j):
+            j = -1
         if j >= end:  # closed on the next line: the rest of this line is inside
             out.append(s[i:end])
             i = end

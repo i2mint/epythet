@@ -56,6 +56,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Iterable, Iterator
 
+from epythet import agent_outputs
 from epythet import templates
 from epythet.config import ConfigError
 
@@ -558,6 +559,11 @@ def render_ai_artifacts_page(
         ``subagents_section``, ``instructions_section``, ``outputs_section``
     :param agent: the host named in the ``gh skill install`` lines
     """
+    # only here: the README section (agentic_readme) lists what the configuration
+    # asks for, so that it reads the same on a machine without a renderer
+    outputs = agent_outputs_for(config)
+    if not agent_outputs._has_pdf_renderer():  # the build skips the PDF: do not list it
+        outputs = [o for o in outputs if o.kind != "aggregate_pdf"]
     repo_stub = repo_stub_for(config.repo_url)
     source_base = f"https://github.com/{repo_stub}/tree/HEAD/" if repo_stub else ""
     return template.format(
@@ -573,7 +579,7 @@ def render_ai_artifacts_page(
         instructions_section=_render_instructions(
             artifacts.instruction_files, source_base
         ),
-        outputs_section=_render_outputs(agent_outputs_for(config)),
+        outputs_section=_render_outputs(outputs),
     )
 
 

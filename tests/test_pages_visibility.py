@@ -198,7 +198,7 @@ def test_path_keeps_its_short_flag(flag):
     assert args.path == "/d"
 
 
-@pytest.mark.parametrize("token", ["s3cret\n", "s3cret\r"])
+@pytest.mark.parametrize("token", ["s3c\nret", "s3c\rret"])
 def test_a_refusal_never_shows_the_token(monkeypatch, token):
     """``requests`` quotes a malformed header value in its error."""
 
@@ -210,5 +210,5 @@ def test_a_refusal_never_shows_the_token(monkeypatch, token):
     with pytest.raises(PublicSiteNotAllowed) as refused:
         enable_pages("o/r")
     shown = "".join(traceback.format_exception(refused.value))
-    assert "s3cret" not in shown
+    assert "s3c" not in shown
     assert "InvalidHeader" in shown
