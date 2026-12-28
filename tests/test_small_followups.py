@@ -1,6 +1,10 @@
 """Wrapped emphasis in Google entries, PDF messages and links, token whitespace."""
 
+import io
+
 import pytest
+from docutils.core import publish_doctree
+from sphinx.ext.napoleon.docstring import GoogleDocstring
 
 from epythet import agent_outputs, ai_artifacts
 from epythet.config import DocsConfig
@@ -107,3 +111,21 @@ def test_a_playwright_box_still_names_the_reason(tmp_path, monkeypatch, capsys):
     md.write_text("# pkg\n")
     agent_outputs.markdown_to_pdf(md, tmp_path / "pkg.pdf")
     assert "Missing libraries" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        "    x: extra *args for ``pip install\n        foo*`` calls",
+        "    x: applied to *args before\n        n*=2 runs",
+        "    cmd: joined with *args, as in `ls\n        foo*` in a shell",
+    ],
+)
+def test_a_star_docutils_would_not_close_on_does_not_close(entry):
+    rendered = _norm("Args:\n" + entry)
+    assert "\\*args" in rendered
+    warnings = io.StringIO()
+    publish_doctree(
+        str(GoogleDocstring(rendered)), settings_overrides={"warning_stream": warnings}
+    )
+    assert "emphasis start-string" not in warnings.getvalue()

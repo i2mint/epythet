@@ -73,6 +73,8 @@ from __future__ import annotations
 import re
 from typing import Callable, Iterable, Sequence
 
+from docutils.utils import punctuation_chars
+
 Rule = Callable[[list[str]], list[str]]
 
 #: Section names napoleon recognises (Google style), lowercase.
@@ -813,6 +815,13 @@ def _escape_stars_in_segment(segment: str, tail: str = "") -> str:
     return segment
 
 
+#: What docutils accepts right after the end of an emphasis.
+_AFTER_CLOSER_RE = re.compile(
+    f"[{punctuation_chars.closing_delimiters}{punctuation_chars.delimiters}"
+    f"{punctuation_chars.closers}]"
+)
+
+
 def _is_word_char(ch: str) -> bool:
     return ch.isalnum() or ch == "_"
 
@@ -843,6 +852,10 @@ def _escape_unclosed(line: str, delim: str, *, tail: str = "") -> str:
             and (j + n >= len(s) or not _is_word_char(s[j + n]))
         )
 
+    def docutils_closes_at(j: int) -> bool:
+        after = s[j + n : j + n + 1]
+        return not after or after.isspace() or bool(_AFTER_CLOSER_RE.match(after))
+
     out: list[str] = []
     i = 0
     while i < end:
@@ -858,6 +871,9 @@ def _escape_unclosed(line: str, delim: str, *, tail: str = "") -> str:
             j = s.find(delim, j + n)
         if j >= end and delim == "*" and "*" in (s[j - 1], s[j + 1 : j + 2]):
             j = -1  # a star of a ``**`` run on the next line closes nothing
+        # across a line break, only take a closer docutils takes too (not ``*=``)
+        if j >= end and not docutils_closes_at(j):
+            j = -1
         if j >= end:  # closed on the next line: the rest of this line is inside
             out.append(s[i:end])
             i = end
