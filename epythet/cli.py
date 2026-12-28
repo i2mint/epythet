@@ -96,6 +96,7 @@ def configure_pages(
 #: ``-p`` away from ``--path``; keep it.
 configure_pages._cw = {"params": {"path": {"flags": ["-p", "--path"]}}}
 
+
 def ai_artifacts(project_dir, *, format: str = "table"):
     """List the AI agent artifacts a project ships (skills, subagents, instruction files).
 

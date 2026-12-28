@@ -413,6 +413,20 @@ class PublicSiteNotAllowed(RuntimeError):
     """The repository is not known to be public, and no public site was asked for."""
 
 
+def _why_unreadable(error: Exception) -> str:
+    """What to show of a failed lookup, never a request header.
+
+    Only ``gh``'s own words and our "no gh" message are shown as they are: the
+    text of an HTTP library's error can quote the ``Authorization`` header.
+    """
+    if isinstance(error, subprocess.CalledProcessError):
+        return (error.stderr or "").strip() or f"gh exit status {error.returncode}"
+    if type(error) is OSError:  # raised here: GH_NOT_FOUND_MSG
+        return str(error)
+    status = _http_status(error)
+    return type(error).__name__ + (f", HTTP {status}" if status else "")
+
+
 def require_public_site_allowed(
     repo_stub: str, *, public_site: bool = False, headers: Headers = None
 ):
@@ -427,12 +441,12 @@ def require_public_site_allowed(
     """
     if public_site:
         return
-    cause = None
+    why = None
     try:
         data = _github_api_get(f"repos/{repo_stub}", headers=headers)
         visibility = (data or {}).get("visibility")
     except Exception as error:  # whatever the reason, not knowing is a no
-        visibility, cause = None, error
+        visibility, why = None, _why_unreadable(error)
     if visibility == "public":
         return
     if visibility:
@@ -440,16 +454,17 @@ def require_public_site_allowed(
         first = ""
     else:
         found = "has a visibility that cannot be read"
-        if cause:
-            # gh says why on stderr ("run: gh auth login"), not in the exception
-            why = (getattr(cause, "stderr", None) or "").strip() or str(cause)
+        if why:
             found += f" ({why})"
-        first = "Check the repository name, your login and your access first. "
+        first = (
+            "Check the repository name, your login (or GITHUB_TOKEN) and your "
+            "access first. "
+        )
     raise PublicSiteNotAllowed(
         f"{repo_stub} {found}, and anybody can read a GitHub Pages site. "
         f"Nothing was changed. {first}If a public site is wanted, ask for it: "
         "--public-site (command line) or public_site=True (Python)."
-    ) from cause
+    )
 
 
 def configure_github_pages(

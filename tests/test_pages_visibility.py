@@ -5,6 +5,7 @@ The GitHub API is faked (a fake ``gh``, a fake ``requests``): no network, no rea
 
 import json
 import subprocess
+import traceback
 
 import pytest
 import requests
@@ -195,3 +196,19 @@ def test_command_stops_unless_asked(fake_gh, capsys, visibility):
 def test_path_keeps_its_short_flag(flag):
     args = cli.mk_epythet_parser().parse_args(["configure-pages", "o/r", flag, "/d"])
     assert args.path == "/d"
+
+
+@pytest.mark.parametrize("token", ["s3cret\n", "s3cret\r"])
+def test_a_refusal_never_shows_the_token(monkeypatch, token):
+    """``requests`` quotes a malformed header value in its error."""
+
+    def no_network(*args, **kwargs):
+        raise AssertionError("an invalid header must fail before any request")
+
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", no_network)
+    monkeypatch.setenv("GITHUB_TOKEN", token)
+    with pytest.raises(PublicSiteNotAllowed) as refused:
+        enable_pages("o/r")
+    shown = "".join(traceback.format_exception(refused.value))
+    assert "s3cret" not in shown
+    assert "InvalidHeader" in shown
