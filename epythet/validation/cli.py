@@ -58,7 +58,7 @@ def validate(
     :param ledger: Directory of extra rule YAML files overlaid on the bundled ledger.
     :param style: Docstring convention for the linters: google, numpy, or sphinx.
     :param no_napoleon: Parse docstrings without napoleon's Google/NumPy pre-processing.
-    :param ignore: Skip files whose path contains any of these strings (several after one -i, or -i repeated; default: [tool.epythet] ignore).
+    :param ignore: Skip files whose path from the project root contains any of these strings (several after one -i, or -i repeated; default: [tool.epythet] ignore).
     :param docsrc: Sphinx source directory for level 2 (default: [tool.epythet] docs_dir, else <project>/docsrc).
     :param no_observe: Do not append findings to the ledger's observations file.
     :param no_linters: Level 0 without ruff and pydoclint (coverage detectors only).
@@ -121,6 +121,9 @@ def validate(
         raise cw.CommandError(f"ledger integrity failure: {e}", code=20) from e
     except (FileNotFoundError, ReplyError) as e:
         raise cw.CommandError(str(e), code=2) from e
+    if format == "jsonl":  # one finding per line on stdout: notes go to stderr
+        for note in report.notes:
+            print(f"note: {note}", file=sys.stderr)
     text = render(
         report, format, **({"max_per_rule": max_per_rule} if format == "table" else {})
     )

@@ -58,11 +58,12 @@ def _tool_settings(project_dir: Path) -> tuple[dict, str | None]:
 
     from epythet.config import ConfigError, _read_raw_config
 
+    project_dir = Path(project_dir)
+    if not any((project_dir / m).is_file() for m in ("pyproject.toml", "setup.cfg")):
+        return {}, None  # nothing configured: the defaults
     try:
-        return _read_raw_config(Path(project_dir)), None
+        return _read_raw_config(project_dir), None
     except ConfigError as e:
-        if "No pyproject.toml" in str(e):  # nothing configured: the defaults
-            return {}, None
         return {}, str(e)
     except (OSError, ValueError, ConfigParserError) as e:
         return {}, f"{type(e).__name__}: {e}"

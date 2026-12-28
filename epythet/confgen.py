@@ -16,6 +16,9 @@ consequence of the decision record.
 
 from __future__ import annotations
 
+import glob
+from fnmatch import fnmatch
+from pathlib import Path
 from typing import Any
 
 from epythet.agent_outputs import sphinx_settings as _agent_settings
@@ -157,7 +160,7 @@ def _api_generator_settings(config: DocsConfig) -> dict[str, Any]:
             "extensions": ["autoapi.extension"],
             "autoapi_dirs": [str(package_dir)],
             "autoapi_root": API_ROOT,
-            "autoapi_ignore": [f"*{pattern}*" for pattern in config.api_ignore],
+            "autoapi_ignore": _autoapi_ignore(config.api_ignore, config.project_dir),
             "autoapi_options": ["members", "show-inheritance", "show-module-summary"],
             "autoapi_member_order": "bysource",
             "autoapi_python_class_content": "class",
@@ -174,6 +177,25 @@ def _api_generator_settings(config: DocsConfig) -> dict[str, Any]:
         "exclude_patterns": _autosummary_exclude_patterns(config.api_ignore),
         "suppress_warnings": ["toc.excluded", "toc.not_included"],
     }
+
+
+def _autoapi_ignore(ignore, project_dir) -> list[str]:
+    """``autoapi_ignore`` globs, which autoapi matches against absolute file paths.
+
+    A pattern that the project's own location already matches (a project under a
+    ``tests/`` folder) would leave out every module, so it is matched inside the
+    project instead.
+
+    >>> _autoapi_ignore(["tests/", "scrap/"], "/w/tests/proj")
+    ['/w/tests/proj/*tests/*', '*scrap/*']
+    """
+    location = Path(project_dir).as_posix().rstrip("/") + "/"
+    return [
+        f"{glob.escape(location)}*{pattern}*"
+        if fnmatch(location, f"*{pattern}*")
+        else f"*{pattern}*"
+        for pattern in ignore
+    ]
 
 
 def _autosummary_exclude_patterns(ignore) -> list[str]:

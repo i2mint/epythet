@@ -98,17 +98,21 @@ def _ignore_for(
     ``[tool.epythet] ignore``; ``ignore_extra`` is added either way, as the site
     build does. Also why the configuration could not be read, if it could not.
     """
-    from epythet.config import split_ignore
+    from epythet.config import ignore_from_root, split_ignore
     from epythet.validation.build import _tool_settings
 
     settings, problem = _tool_settings(project_dir)
     chosen = split_ignore(ignore) or split_ignore(settings.get("ignore", ()))
     extra = split_ignore(settings.get("ignore_extra", ()))
-    return tuple(dict.fromkeys((*chosen, *extra))), problem
+    return ignore_from_root((*chosen, *extra), project_dir), problem
 
 
 def _find_project_dir(start: Path) -> Path:
     for candidate in (start, *start.parents):
+        # An installed package is its own project: never take the settings of a
+        # project that happens to hold the environment it is installed in.
+        if candidate.name in ("site-packages", "dist-packages"):
+            return candidate
         if any((candidate / marker).exists() for marker in PROJECT_MARKERS):
             return candidate
     return start.parent
@@ -273,7 +277,8 @@ def validate(
     ignore, config_problem = _ignore_for(resolved.project_dir, ignore)
     if config_problem:
         report.notes.append(
-            f"[tool.epythet] could not be read ({config_problem}); validated with the defaults"
+            f"[tool.epythet] could not be read ({config_problem}); its settings "
+            "were not applied"
         )
     findings: list[Finding] = []
 
