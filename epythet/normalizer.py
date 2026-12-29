@@ -758,7 +758,10 @@ def _paragraph_continuation(lines, contexts, fields, k: int) -> str:
         # a star in the ``(type)`` moves to its own field, out of the tail's reach
         if not entry or "*" in (entry[1] or "") or not _wraps_evenly(lines, k, body):
             return ""
-    return _LITERAL_SPAN_RE.split(nxt, maxsplit=1)[0]
+    literal = _LITERAL_SPAN_RE.search(nxt)
+    # Keep the boundary backtick so a star before a literal is not mistaken
+    # for an end-of-line closer, but do not search inside the literal.
+    return nxt[: literal.start() + 1] if literal else nxt
 
 
 #: A line starting a Google-style ``Args:`` entry, which napoleon makes its own field.
@@ -862,16 +865,19 @@ def _escape_unclosed(line: str, delim: str, *, tail: str = "") -> str:
             i += 1
             continue
         j = s.find(delim, i + n)
-        while j != -1 and not closes_at(j):
+        while j != -1:
+            if closes_at(j):
+                if j < end:
+                    break
+                # Across a line break, ignore a star inside a strong run and
+                # other closers docutils rejects (e.g. ``*=``).
+                in_strong_run = delim == "*" and "*" in (s[j - 1], s[j + 1 : j + 2])
+                if not in_strong_run and docutils_closes_at(j):
+                    break
             if opens_at(j):
                 j = -1
                 break
             j = s.find(delim, j + n)
-        if j >= end and delim == "*" and "*" in (s[j - 1], s[j + 1 : j + 2]):
-            j = -1  # a star of a ``**`` run on the next line closes nothing
-        # across a line break, only take a closer docutils takes too (not ``*=``)
-        if j >= end and not docutils_closes_at(j):
-            j = -1
         if j >= end:  # closed on the next line: the rest of this line is inside
             out.append(s[i:end])
             i = end

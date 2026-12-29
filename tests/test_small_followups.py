@@ -3,6 +3,7 @@
 import io
 
 import pytest
+from docutils import nodes
 from docutils.core import publish_doctree
 from sphinx.ext.napoleon.docstring import GoogleDocstring
 
@@ -129,3 +130,27 @@ def test_a_star_docutils_would_not_close_on_does_not_close(entry):
         str(GoogleDocstring(rendered)), settings_overrides={"warning_stream": warnings}
     )
     assert "emphasis start-string" not in warnings.getvalue()
+
+
+@pytest.mark.parametrize("delim", ["*", "**"])
+def test_wrapped_closer_followed_by_a_literal_is_rejected(delim):
+    text = f"Args:\n    x: t {delim}a\n        b{delim}``x`` end"
+    escaped = "\\" + "\\".join(delim)
+    rendered = _norm(text)
+    assert rendered == text.replace(f"t {delim}a", f"t {escaped}a")
+    warnings = io.StringIO()
+    publish_doctree(
+        str(GoogleDocstring(rendered)), settings_overrides={"warning_stream": warnings}
+    )
+    assert "start-string" not in warnings.getvalue()
+
+
+@pytest.mark.parametrize("delim", ["*", "**"])
+def test_search_continues_past_an_invalid_wrapped_closer(delim):
+    text = f"Text {delim}a\nb{delim}=c d{delim} end"
+    assert _norm(text) == text
+    warnings = io.StringIO()
+    tree = publish_doctree(text, settings_overrides={"warning_stream": warnings})
+    assert "start-string" not in warnings.getvalue()
+    kind = nodes.emphasis if delim == "*" else nodes.strong
+    assert [node.astext() for node in tree.findall(kind)] == [f"a\nb{delim}=c d"]
